@@ -20,6 +20,8 @@ allowBuilds:
 # Keep the override within the compatible 0.35 release line.
 overrides:
   sharp: "^0.35.5"
+  # GHSA-ghv9-86vm-4v8m: patched Windows argument handling in cross-env.
+  "cross-env>cross-spawn": "7.1.0"
   # Cloudflare packages still pin Undici before the October security fixes.
   undici: "7.30.1"
   # October serializer fixes used by TanStack Start's SSR transport.
@@ -46,9 +48,9 @@ overrides:
 # The toolchain moves as one: vite-plus, and the Vite and Vitest it pins.
 # Bump them together, to what the new vite-plus lists as its dependencies.
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@1.5.0
+  vite: npm:@voidzero-dev/vite-plus-core@1.5.1
   vitest: 5.1.0
-  vite-plus: 1.5.0
+  vite-plus: 1.5.1
   "@vitest/coverage-v8": 5.1.0
 peerDependencyRules:
   allowAny:
@@ -121,15 +123,15 @@ minimumReleaseAgeExclude:
   - "@oxlint/binding-win32-ia32-msvc@1.91.0"
   - "@oxlint/binding-win32-x64-msvc@1.91.0"
   - "@oxlint/plugins@1.91.0"
-  - "@voidzero-dev/vite-plus-core@1.5.0"
-  - "@voidzero-dev/vite-plus-darwin-arm64@1.5.0"
-  - "@voidzero-dev/vite-plus-darwin-x64@1.5.0"
-  - "@voidzero-dev/vite-plus-linux-arm64-gnu@1.5.0"
-  - "@voidzero-dev/vite-plus-linux-arm64-musl@1.5.0"
-  - "@voidzero-dev/vite-plus-linux-x64-gnu@1.5.0"
-  - "@voidzero-dev/vite-plus-linux-x64-musl@1.5.0"
-  - "@voidzero-dev/vite-plus-win32-arm64-msvc@1.5.0"
-  - "@voidzero-dev/vite-plus-win32-x64-msvc@1.5.0"
+  - "@voidzero-dev/vite-plus-core@1.5.1"
+  - "@voidzero-dev/vite-plus-darwin-arm64@1.5.1"
+  - "@voidzero-dev/vite-plus-darwin-x64@1.5.1"
+  - "@voidzero-dev/vite-plus-linux-arm64-gnu@1.5.1"
+  - "@voidzero-dev/vite-plus-linux-arm64-musl@1.5.1"
+  - "@voidzero-dev/vite-plus-linux-x64-gnu@1.5.1"
+  - "@voidzero-dev/vite-plus-linux-x64-musl@1.5.1"
+  - "@voidzero-dev/vite-plus-win32-arm64-msvc@1.5.1"
+  - "@voidzero-dev/vite-plus-win32-x64-msvc@1.5.1"
   - oxfmt@0.76.0
   - oxlint@1.91.0
-  - vite-plus@1.5.0
+  - vite-plus@1.5.1
