@@ -48,6 +48,12 @@
 （`public/icon.svg`）、灵动岛和页脚上套着 `fhf` 的圆环（`components/neon/SignRing.tsx`）、OG 卡题头
 （`lib/server/ogMark.tsx`）都从同一份几何（`lib/neon/geometry.ts`）画出来。
 
+## 灵动岛下拉刷新
+
+`/lab/pull-to-refresh` 的设计参考 Anton Skvortsov 的 [UI exploration](https://dribbble.com/shots/23699345-UI-exploration)。
+手臂和餐巾的透明帧图提取自 [Zafer Ayan 的 React Native 演示](https://github.com/zaferayan/pull-to-refresh)。
+菜品图片与横幅为本次菜单演示生成，触摸、滚动和回弹在浏览器中实时处理。
+
 ## 手写动画
 
 /lab/hello 的英文 hello 与中文「你好」采用 macOS 系统 Hello 欢迎动画的原始中心线路径，

@@ -70,6 +70,9 @@ const LensSliderDemo = dynamic(() => import("./LensSliderDemo").then((m) => m.Le
 // before its chunk lands, and the wall paints over.
 const NeonSignDemo = dynamic(() => import("./NeonSignDemo").then((m) => m.NeonSignDemo));
 const HelloDemo = dynamic(() => import("./HelloDemo").then((m) => m.HelloDemo));
+const PullToRefreshDemo = dynamic(() =>
+  import("./PullToRefreshDemo").then((m) => m.PullToRefreshDemo),
+);
 const MagazineDemo = dynamic(() => import("./MagazineDemo").then((m) => m.MagazineDemo));
 
 /* ---- the site's own effects: text in the DOM, GSAP over it ---- */
@@ -148,6 +151,8 @@ export function LabStudy({ slug, accent, text, entries, cards, wall, standIn, fi
   };
   const file = (name: string): string => need(files?.[name], `files.${name}`);
   switch (slug) {
+    case "pull-to-refresh":
+      return <PullToRefreshDemo accent={accent} text={text} files={need(files, "files")} />;
     case "magazine":
       return <MagazineDemo accent={accent} text={text} />;
     case "hello":

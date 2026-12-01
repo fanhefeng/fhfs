@@ -18,6 +18,14 @@ import { LabStudy } from "@/components/lab/LabStudy";
 import { useTranslations } from "use-intl";
 
 const STUDY_FILES: Partial<Record<LabSlug, () => Record<string, string>>> = {
+  "pull-to-refresh": () => ({
+    banner: asset("/lab/pull-to-refresh/banner.webp"),
+    edamame: asset("/lab/pull-to-refresh/edamame.webp"),
+    hand: asset("/lab/pull-to-refresh/hand.webp"),
+    nigiri: asset("/lab/pull-to-refresh/nigiri.webp"),
+    ramen: asset("/lab/pull-to-refresh/ramen.webp"),
+    roll: asset("/lab/pull-to-refresh/roll.webp"),
+  }),
   "scroll-video": () => ({ frames: asset("/lab/scroll-video/frames/") }),
   dissolve: () => ({ image: asset("/lab/dissolve/forest.jpg") }),
   grove: () => ({ plate: asset("/grove/moss-plate.webp") }),
