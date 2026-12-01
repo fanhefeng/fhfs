@@ -15,6 +15,8 @@
 
 ## 模型与照片
 
+- /lab/photo-parallax 的[鸟居长廊](https://unsplash.com/photos/NYyCqdBOKwc)由 Lin Mei 拍摄，[树下长椅](https://unsplash.com/photos/C-hQpSiUiWk)由 Alina Chernovolova 拍摄，均采用 [Unsplash License](https://unsplash.com/license)。照片及预计算深度图来自[官方演示](https://img-auto-parallax.vercel.app/)。「鸟巢前」是站主提供的个人照片，深度图由 Depth Anything V2 Small 在本地生成，备用视频由同一视差组件渲染。视差组件和五层拆解算法来自 Anthony Fu 的 [img-auto-parallax](https://github.com/antfu/img-auto-parallax)，采用 MIT 许可。
+
 - /lab/workstation 的工作台
   ["Gaming Desktop PC" by Yolala1232](https://sketchfab.com/3d-models/gaming-desktop-pc-d1d8282c9916438091f11aeb28787b66)
   （CC-BY-4.0，画布下方署名）；原模型 8.5MB 经 `gltf-transform optimize`（Draco + 1024px WebP）

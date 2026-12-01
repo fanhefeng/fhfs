@@ -15,8 +15,8 @@ const loadPage = createServerFn({ method: "GET" })
   });
 export const Route = createFileRoute("/$locale/lab/$slug")({
   validateSearch: (search: Record<string, unknown>) => search as Record<string, string>,
-  loaderDeps: ({ search }) => ({ search }),
-  loader: ({ params, deps }) => loadPage({ data: { params, searchParams: deps.search } }),
+  // Study content depends on the path. The photo scene is a local display choice.
+  loader: ({ params }) => loadPage({ data: { params, searchParams: {} } }),
   head: ({ loaderData }) => routeHead(loaderData?.metadata, false),
   component: RoutePage,
 });

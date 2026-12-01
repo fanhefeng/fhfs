@@ -23,6 +23,7 @@ export const IMMUTABLE_DIRS = [
   "/grove",
   "/lab/dissolve",
   "/lab/lens",
+  "/lab/photo-parallax",
   "/lab/pull-to-refresh",
   "/idols",
   "/films",

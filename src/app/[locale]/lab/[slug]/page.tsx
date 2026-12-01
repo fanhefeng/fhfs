@@ -26,6 +26,15 @@ const STUDY_FILES: Partial<Record<LabSlug, () => Record<string, string>>> = {
     ramen: asset("/lab/pull-to-refresh/ramen.webp"),
     roll: asset("/lab/pull-to-refresh/roll.webp"),
   }),
+  "photo-parallax": () => ({
+    photo: asset("/lab/photo-parallax/temple-path.jpg"),
+    depth: asset("/lab/photo-parallax/temple-path.depth.png"),
+    portrait: asset("/lab/photo-parallax/birds-nest.jpg"),
+    portraitDepth: asset("/lab/photo-parallax/birds-nest.depth.png"),
+    portraitMovie: asset("/lab/photo-parallax/birds-nest.mp4"),
+    bench: asset("/lab/photo-parallax/bench.jpg"),
+    benchDepth: asset("/lab/photo-parallax/bench.depth.png"),
+  }),
   "scroll-video": () => ({ frames: asset("/lab/scroll-video/frames/") }),
   dissolve: () => ({ image: asset("/lab/dissolve/forest.jpg") }),
   grove: () => ({ plate: asset("/grove/moss-plate.webp") }),
@@ -133,6 +142,16 @@ export default function LabDemoPage({
 
       <section className="mx-auto w-full max-w-[720px] px-6 pb-28 pt-20">
         <p className="text-body text-fg-secondary">{t(`${ns}.note`)}</p>
+        {entry.slug === "photo-parallax" && (
+          <a
+            href="https://github.com/antfu/img-auto-parallax"
+            target="_blank"
+            rel="noreferrer"
+            className="mt-2 inline-flex min-h-11 items-center font-mono text-meta text-fg-tertiary underline decoration-line underline-offset-4 transition-colors hover:text-accent focus-visible:text-accent"
+          >
+            {text.credit}
+          </a>
+        )}
         {credit && <p className="mt-4 font-mono text-meta text-fg-tertiary">{credit}</p>}
 
         {spec && <StudySpec title={t(`${ns}.specTitle`)} rows={spec} />}

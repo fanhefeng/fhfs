@@ -73,6 +73,9 @@ const HelloDemo = dynamic(() => import("./HelloDemo").then((m) => m.HelloDemo));
 const PullToRefreshDemo = dynamic(() =>
   import("./PullToRefreshDemo").then((m) => m.PullToRefreshDemo),
 );
+const PhotoParallaxDemo = dynamic(() =>
+  import("./PhotoParallaxDemo").then((m) => m.PhotoParallaxDemo),
+);
 const MagazineDemo = dynamic(() => import("./MagazineDemo").then((m) => m.MagazineDemo));
 
 /* ---- the site's own effects: text in the DOM, GSAP over it ---- */
@@ -151,6 +154,19 @@ export function LabStudy({ slug, accent, text, entries, cards, wall, standIn, fi
   };
   const file = (name: string): string => need(files?.[name], `files.${name}`);
   switch (slug) {
+    case "photo-parallax":
+      return (
+        <PhotoParallaxDemo
+          text={text}
+          photo={file("photo")}
+          depth={file("depth")}
+          portrait={file("portrait")}
+          portraitDepth={file("portraitDepth")}
+          portraitMovie={file("portraitMovie")}
+          bench={file("bench")}
+          benchDepth={file("benchDepth")}
+        />
+      );
     case "pull-to-refresh":
       return <PullToRefreshDemo accent={accent} text={text} files={need(files, "files")} />;
     case "magazine":
