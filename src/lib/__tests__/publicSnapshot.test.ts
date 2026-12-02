@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { createHash } from "node:crypto";
 import { DrizzleQueryError } from "drizzle-orm/errors";
 import bundled from "../../../backup/db.json";
-import { unstable_cache } from "../server/cache";
+import { unstable_cache, updateTag } from "../server/cache";
 import { withContentCacheBypass } from "../server/cacheScope";
 import { isNeonUnavailable } from "../server/neonAvailability";
 import { snapshotContent } from "../server/snapshotContent";
@@ -30,6 +30,8 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
 });
 
 describe("published snapshot", () => {
@@ -98,6 +100,41 @@ describe("published snapshot", () => {
 });
 
 describe("public reads during a Neon outage", () => {
+  it("keeps the homepage, count and search consistent with the verified public moments", async () => {
+    vi.stubEnv("DATABASE_URL", "postgresql://fixture:fixture@example.invalid/fixture");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("quota exceeded", { status: 402 })),
+    );
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { getLatestTextMoment, getPublishedMomentCount } = await import("../server/content");
+    const sample = bundled.moments[0]!;
+    const postedAt = "2026-12-04T00:00:00.000Z";
+    const mediaOnly = { ...sample, content: "", postedAt: "2026-12-05T00:00:00.000Z" };
+    const snapshot = parsePublicSnapshot(publishedAt, {
+      ...bundled,
+      moments: [
+        mediaOnly,
+        { ...sample, key: "text", content: "latest words", postedAt, pinned: false },
+        { ...sample, key: "pin", content: "older words", pinned: true },
+      ],
+    });
+    vi.mocked(readPublicSnapshot).mockResolvedValue(snapshot);
+    updateTag("moments");
+    await expect(getLatestTextMoment()).resolves.toEqual({ content: "latest words", postedAt });
+    await expect(getPublishedMomentCount()).resolves.toBe(3);
+    expect(snapshotContent.search(snapshot, "zh").moments).toEqual([
+      { key: "pin", content: "older words", postedAt: sample.postedAt },
+      { key: "text", content: "latest words", postedAt },
+    ]);
+
+    vi.mocked(readPublicSnapshot).mockResolvedValue(
+      parsePublicSnapshot(publishedAt, { ...bundled, moments: [mediaOnly] }),
+    );
+    await expect(getLatestTextMoment()).resolves.toBeNull();
+    await expect(getPublishedMomentCount()).resolves.toBe(1);
+  });
+
   it("serves the copy once Neon fails and returns live results as soon as it recovers", async () => {
     const read = vi
       .fn<() => Promise<string>>()

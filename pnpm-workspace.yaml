@@ -27,7 +27,9 @@ overrides:
   # October serializer fixes used by TanStack Start's SSR transport.
   seroval: "1.6.11"
   # Void's glob matcher keeps the same named API on the fixed release.
-  "void>minimatch": "11.0.1"
+  "void>minimatch": "11.0.8"
+  # Cloudflare's local runtime pins ws 8.21; Vitest also resolves an affected 8.x.
+  "ws@>=8.0.0 <8.23.0": "8.23.0"
   # Keep Void's Hono within the same minor line with the November security fixes.
   "void>hono": "4.13.16"
   # Keep Satori's font decompressor within its patched 0.7 line.
