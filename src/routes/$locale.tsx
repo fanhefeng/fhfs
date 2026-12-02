@@ -16,10 +16,21 @@ import { Jukebox } from "@/components/fx/Jukebox";
 import { PreviewBanner } from "@/components/layout/PreviewBanner";
 import { WebMCP } from "@/components/agent/WebMCP";
 const layout = createServerFn({ method: "GET" })
-  .validator((locale: string) => locale)
-  .handler(async ({ data }) => (await import("@/lib/server/layout")).loadLayout(data));
+  .validator((input: string | { locale: string; home: boolean }) => input)
+  .handler(async ({ data }) => {
+    const { loadLayout } = await import("@/lib/server/layout");
+    // Older open tabs still send only the locale.
+    return typeof data === "string" ? loadLayout(data) : loadLayout(data.locale, data.home);
+  });
 export const Route = createFileRoute("/$locale")({
-  loader: ({ params }) => layout({ data: params.locale }),
+  loader: ({ params, location }) =>
+    layout({
+      data: {
+        locale: params.locale,
+        home:
+          location.pathname === `/${params.locale}` || location.pathname === `/${params.locale}/`,
+      },
+    }),
   component: LocaleLayout,
 });
 function LocaleLayout() {

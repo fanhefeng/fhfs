@@ -118,6 +118,12 @@ async function publishedSnapshot(): Promise<PublicSnapshot> {
 
 let current: { snapshot: PublicSnapshot; refreshAt: number } | undefined;
 
+/** No network wait when a response has already exhausted its live-read budget. */
+export async function readLocalPublicSnapshot(): Promise<PublicSnapshot> {
+  if (current) return current.snapshot;
+  return parsePublicSnapshot(bundledDate, (await import("../../../backup/db.json")).default);
+}
+
 export function readPublicSnapshot(): Promise<PublicSnapshot> {
   if (current && current.refreshAt > Date.now()) return Promise.resolve(current.snapshot);
   return sharePendingRead("published-snapshot", async () => {
@@ -126,9 +132,7 @@ export function readPublicSnapshot(): Promise<PublicSnapshot> {
     try {
       snapshot = await publishedSnapshot();
     } catch {
-      snapshot =
-        current?.snapshot ??
-        parsePublicSnapshot(bundledDate, (await import("../../../backup/db.json")).default);
+      snapshot = await readLocalPublicSnapshot();
     }
     // Concurrent edge requests can finish out of order. Keep the newest good copy.
     if (current && Date.parse(current.snapshot.publishedAt) > Date.parse(snapshot.publishedAt))

@@ -255,7 +255,7 @@ describe("search read aggregation", () => {
   });
 
   it("keeps 18-second live content and falls back to default copy if that read is still stuck", async () => {
-    const { SEARCH_RESPONSE_BUDGET_MS } = await import("../server/searchAvailability");
+    const { PUBLIC_RESPONSE_BUDGET_MS } = await import("../server/publicResponseBudget");
     vi.useFakeTimers();
     vi.spyOn(console, "info").mockImplementation(() => {});
     const copyStarted = Promise.withResolvers<AbortSignal>();
@@ -272,7 +272,7 @@ describe("search read aggregation", () => {
     });
     const response = request("en");
     const [signal] = await Promise.all([copyStarted.promise, contentStarted.promise]);
-    await vi.advanceTimersByTimeAsync(SEARCH_RESPONSE_BUDGET_MS);
+    await vi.advanceTimersByTimeAsync(PUBLIC_RESPONSE_BUDGET_MS);
     const result = await response;
     expect(result.status).toBe(200);
     expect(result.headers.get("X-FHFS-Snapshot-At")).toBeNull();
@@ -282,21 +282,39 @@ describe("search read aggregation", () => {
     expect(signal.aborted).toBe(true);
   });
 
-  it("responds with 503 before the watchdog deadline when no usable content is ready", async () => {
-    const { SEARCH_RESPONSE_BUDGET_MS } = await import("../server/searchAvailability");
+  it("serves a marked public snapshot when Neon stalls and retries live content on the next request", async () => {
+    const { PUBLIC_RESPONSE_BUDGET_MS } = await import("../server/publicResponseBudget");
     vi.useFakeTimers();
     const started = Promise.withResolvers<AbortSignal>();
-    transport.mockImplementation(async (_input, init) => {
-      started.resolve(init!.signal!);
-      return new Promise<Response>(() => {});
+    transport.mockImplementation(async (input, init) => {
+      if (String(input).startsWith("https://raw.githubusercontent.com/"))
+        return new Response(null, { status: 503 });
+      const signal = init!.signal!;
+      started.resolve(signal);
+      // The incident returned HTTP 200 headers but stalled while reading the Neon body.
+      return new Response(
+        new ReadableStream({
+          start(controller) {
+            signal.addEventListener("abort", () => controller.error(signal.reason), { once: true });
+          },
+        }),
+      );
     });
     const response = request("zh");
     const signal = await started.promise;
-    await vi.advanceTimersByTimeAsync(SEARCH_RESPONSE_BUDGET_MS);
+    await vi.advanceTimersByTimeAsync(PUBLIC_RESPONSE_BUDGET_MS);
     const result = await response;
-    expect(result.status).toBe(503);
-    expect(result.headers.get("Retry-After")).toBe("30");
-    expect(result.headers.get("X-FHFS-Snapshot-At")).toBeNull();
+    expect(result.status).toBe(200);
+    expect(result.headers.get("X-FHFS-Content-Status")).toBe("snapshot");
+    expect(result.headers.get("X-FHFS-Snapshot-At")).toBeTruthy();
+    expect(result.headers.get("Cache-Control")).toBe("private, no-store");
+    expect(await result.json()).toContainEqual(expect.objectContaining({ kind: "page" }));
     expect(signal.aborted).toBe(true);
+    transport.mockReset().mockImplementation(async (_input, init) => fixture(init));
+    const recovered = await request("zh");
+    expect(recovered.headers.get("X-FHFS-Snapshot-At")).toBeNull();
+    expect(await recovered.json()).toContainEqual(
+      expect.objectContaining({ href: "/blog/search-fixture" }),
+    );
   });
 });

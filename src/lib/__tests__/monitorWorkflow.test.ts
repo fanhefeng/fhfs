@@ -11,10 +11,15 @@ type Step = {
   name?: string;
   run?: string;
   uses?: string;
+  with?: Record<string, unknown>;
   "continue-on-error"?: boolean;
   "timeout-minutes"?: number;
 };
-type Workflow = { jobs: Record<string, { steps: Step[] }> };
+type Workflow = {
+  name: string;
+  on: { workflow_run?: { workflows: string[]; types: string[]; branches: string[] } };
+  jobs: Record<string, { if?: string; steps: Step[] }>;
+};
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const workflow = (name: string) =>
   parse(readFileSync(path.join(root, ".github/workflows", name), "utf8")) as Workflow;
@@ -50,6 +55,22 @@ function harness() {
 }
 
 describe("cloud monitor workflow execution", () => {
+  it("audits completed upstream work during a gap in scheduled monitor runs", () => {
+    expect(workflow("monitor.yml").on.workflow_run).toEqual({
+      workflows: ["private-backup.yml", "backup.yml", "e2e.yml"].map((name) => workflow(name).name),
+      types: ["completed"],
+      branches: ["main"],
+    });
+    expect(monitor.if).toContain(
+      "github.event.workflow_run.head_repository.full_name == github.repository",
+    );
+    expect(monitor.if).toContain(
+      "github.event.workflow_run.head_branch == github.event.repository.default_branch",
+    );
+    const checkout = monitor.steps.find((entry) => entry.uses?.startsWith("actions/checkout@"));
+    expect(checkout?.with?.ref).toBe("${{ github.sha }}");
+  });
+
   it("bounds dependency setup and audit separately while retaining the watchdog", () => {
     for (const job of [monitor, backup]) {
       const dependencies = job.steps.find(
