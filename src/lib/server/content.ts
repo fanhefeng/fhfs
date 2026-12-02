@@ -1,6 +1,6 @@
 import "@tanstack/react-start/server-only";
 import { unstable_cache } from "@/lib/server/cache";
-import { and, asc, desc, eq, getTableColumns, sql } from "drizzle-orm";
+import { and, asc, desc, eq, getTableColumns, ne, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   abouts,
@@ -497,12 +497,16 @@ export type Moment = {
   pinned: boolean;
 };
 
+const momentTextColumns = { content: moments.content, postedAt: moments.postedAt };
+const publishedMoment = eq(moments.draft, false);
+const publishedTextMoment = and(publishedMoment, ne(moments.content, ""));
+const boardOrder = [desc(moments.pinned), desc(moments.postedAt), asc(moments.key)];
+
 const selectMoments = () =>
   db
     .select({
       key: moments.key,
-      content: moments.content,
-      postedAt: moments.postedAt,
+      ...momentTextColumns,
       collection: moments.collection,
       original: moments.original,
       attribution: moments.attribution,
@@ -512,23 +516,49 @@ const selectMoments = () =>
       pinned: moments.pinned,
     })
     .from(moments)
-    .where(eq(moments.draft, false))
-    // Two lines posted in the same second still need a fixed order — the
-    // key breaks the tie, same reason as every list below.
-    .orderBy(desc(moments.pinned), desc(moments.postedAt), asc(moments.key));
+    .where(publishedMoment)
+    .orderBy(...boardOrder);
 
 const publicMoments = (rows: Awaited<ReturnType<typeof selectMoments>>): Moment[] =>
   rows.map((row) => ({ ...row, postedAt: row.postedAt.toISOString() }));
 
-/** The whole board, pinned lines first and then newest first. One entry: the
- *  page filters and pages through it on the client, and the home page's card
- *  picks the newest line out of it by the clock, pinned or not. */
+/** The board filters and paginates the full published list on the client. */
 export const getMoments = unstable_cache(
   async () => publicMoments(await selectMoments()),
   ["moments"],
   cacheOptions(TAGS.moments),
   snapshotContent.moments,
 );
+
+export const getLatestTextMoment = unstable_cache(
+  async () => {
+    const [row] = await db
+      .select(momentTextColumns)
+      .from(moments)
+      .where(publishedTextMoment)
+      // Same-time posts retain the board's pinned-first, key-ascending tie break.
+      .orderBy(desc(moments.postedAt), desc(moments.pinned), asc(moments.key))
+      .limit(1);
+    return row ? { content: row.content, postedAt: row.postedAt.toISOString() } : null;
+  },
+  ["latest-text-moment"],
+  cacheOptions(TAGS.moments),
+  snapshotContent.latestTextMoment,
+);
+
+export const getPublishedMomentCount = unstable_cache(
+  async () => db.$count(moments, publishedMoment),
+  ["published-moment-count"],
+  cacheOptions(TAGS.moments),
+  snapshotContent.publishedMomentCount,
+);
+
+const selectSearchMoments = () =>
+  db
+    .select({ key: moments.key, ...momentTextColumns })
+    .from(moments)
+    .where(publishedTextMoment)
+    .orderBy(...boardOrder);
 
 // ---------------------------------------------------------------------------
 // The films and the idols — a room each, a page per row
@@ -927,7 +957,7 @@ export const getSearchContent = unstable_cache(
       selectApps(),
       selectFilms(),
       selectIdols(),
-      selectMoments(),
+      selectSearchMoments(),
     ]);
     return {
       nav: publicNavItems(nav),
@@ -936,7 +966,7 @@ export const getSearchContent = unstable_cache(
       apps,
       films,
       idols,
-      moments: publicMoments(moments),
+      moments: moments.map((row) => ({ ...row, postedAt: row.postedAt.toISOString() })),
     };
   },
   ["search-content"],

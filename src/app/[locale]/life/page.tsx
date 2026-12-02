@@ -32,7 +32,7 @@ export default function LifePage({
 }: {
   data: Awaited<ReturnType<typeof import("./page.server").loadPageData>>;
 }) {
-  const { locale, rooms, moments, secrets, idols, films } = data;
+  const { locale, rooms, momentCount, secrets, idols, films } = data;
   const t = useTranslations("life");
   const tNav = useTranslations("nav");
   const tTracks = useTranslations("tracks");
@@ -52,7 +52,7 @@ export default function LifePage({
   const stat = (href: string): string | null => {
     switch (href) {
       case "/moments":
-        return t("countEntries", { count: moments.length });
+        return t("countEntries", { count: momentCount });
       case "/secrets":
         return secrets.length ? t("countPieces", { count: secrets.length }) : t("empty");
       case "/idols":

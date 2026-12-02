@@ -1,6 +1,12 @@
 import { pageLocale } from "@/i18n/page";
 
-import { getAllNavItems, getFilms, getIdols, getMoments, getSecrets } from "@/lib/server/content";
+import {
+  getAllNavItems,
+  getFilms,
+  getIdols,
+  getPublishedMomentCount,
+  getSecrets,
+} from "@/lib/server/content";
 import { sectionMetadata } from "@/lib/server/seo";
 
 export async function loadPageData(input: PageProps<"/[locale]/life">) {
@@ -10,13 +16,13 @@ export async function loadPageData(input: PageProps<"/[locale]/life">) {
   const rooms = (await getAllNavItems()).filter(
     (row) => row.group === "rooms" && !row.surfaces.includes("header"),
   );
-  const [moments, secrets, idols, films] = await Promise.all([
-    getMoments(),
+  const [momentCount, secrets, idols, films] = await Promise.all([
+    getPublishedMomentCount(),
     getSecrets(locale),
     getIdols(),
     getFilms(),
   ]);
-  return { locale, rooms, moments, secrets, idols, films };
+  return { locale, rooms, momentCount, secrets, idols, films };
 }
 
 export const generateMetadata = sectionMetadata("life", "/life");

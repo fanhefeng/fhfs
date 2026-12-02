@@ -1,7 +1,7 @@
 import { getTranslations } from "@/i18n/server";
 import { htmlLang, type Locale } from "@/i18n/routing";
-import { getMoments } from "@/lib/server/content";
-import { newestSaid, stampInZone } from "@/lib/moments";
+import { getLatestTextMoment } from "@/lib/server/content";
+import { stampInZone } from "@/lib/moments";
 import { site } from "@/config/site";
 import { newestLabEntry } from "@/components/lab/entries";
 import type { GroveCardData } from "./GroveCard";
@@ -19,7 +19,7 @@ export async function groveCards(locale: Locale): Promise<[GroveCardData, GroveC
   const tl = await getTranslations({ locale, namespace: "lab" });
   const study = newestLabEntry();
   const studyName = tl(`items.${study.key}.name`);
-  const said = newestSaid(await getMoments());
+  const said = await getLatestTextMoment();
   return [
     {
       label: th("cardLabLabel"),

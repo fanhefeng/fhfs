@@ -6,7 +6,7 @@ import { site } from "@/config/site";
 
 import { type Release } from "@/lib/server/github";
 import { appGithubRepo } from "@/lib/githubData";
-import { newestSaid, stampInZone } from "@/lib/moments";
+import { stampInZone } from "@/lib/moments";
 import { newestLabEntry } from "@/components/lab/entries";
 import { Chibi } from "@/components/chibi/Chibi";
 import { Opening, type OpeningMeta, type ContactLink } from "@/components/home/Opening";
@@ -20,7 +20,7 @@ export default function HomePage({
 }: {
   data: Awaited<ReturnType<typeof import("./page.server").loadPageData>>;
 }) {
-  const { locale, allPosts, allApps, moments, releases } = data;
+  const { locale, allPosts, allApps, latestTextMoment, releases } = data;
   const t = useTranslations("home");
   const th = useTranslations("grove");
   const td = useTranslations("splash");
@@ -34,7 +34,6 @@ export default function HomePage({
     date: post.date?.replaceAll("-", ".") ?? tNote("undated"),
     readingTime: t("readingTime", { minutes: post.readingMinutes }),
   }));
-  const said = newestSaid(moments);
   const study = newestLabEntry();
   let latest: { name: string; release: Release } | undefined;
   for (const app of allApps) {
@@ -45,14 +44,14 @@ export default function HomePage({
     }
   }
   const now: NowItem[] = [
-    ...(said
+    ...(latestTextMoment
       ? [
           {
             label: tn("moments"),
-            title: said.content,
+            title: latestTextMoment.content,
             // The board is written in Chinese only.
             lang: locale === "zh" ? undefined : htmlLang("zh"),
-            stamp: stampInZone(said.postedAt, site.timeZone).time,
+            stamp: stampInZone(latestTextMoment.postedAt, site.timeZone).time,
             href: "/moments",
           },
         ]

@@ -5,6 +5,7 @@ import notebook from "@/content/notebook/index.json";
 import { noteDestination, type NoteSummary } from "@/lib/notebook";
 import bundle from "../../../backup/db.json";
 import { createHash } from "node:crypto";
+import { PGlite } from "@electric-sql/pglite";
 
 type Statement = { query: string; params: unknown[] };
 type Payload = Statement | { queries: Statement[] };
@@ -66,6 +67,71 @@ afterEach(() => {
 });
 
 describe("search read aggregation", () => {
+  it("returns only the moment rows and fields needed by each public view", async ({
+    onTestFinished,
+  }) => {
+    const pg = new PGlite();
+    onTestFinished(() => pg.close());
+    await pg.exec(`
+      CREATE TABLE moments (
+        key text PRIMARY KEY, content text NOT NULL, posted_at timestamptz NOT NULL,
+        pinned boolean NOT NULL, draft boolean NOT NULL
+      );
+      INSERT INTO moments VALUES
+        ('draft', 'not published', '2026-12-06Z', true, true),
+        ('media', '', '2026-12-05Z', true, false),
+        ('newest', 'newest words', '2026-12-04Z', false, false),
+        ('z', 'second pinned', '2026-12-03Z', true, false),
+        ('a', 'first pinned', '2026-12-03Z', true, false),
+        ('aa', 'unpinned', '2026-12-03Z', false, false);
+    `);
+
+    const transfers: { fields: string[]; rows: number }[] = [];
+    async function execute({ query, params }: Statement) {
+      if (!query.includes('from "moments"')) return empty;
+      const rawText = (value: string) => value;
+      const result = await pg.query(query, params, {
+        rowMode: "array",
+        parsers: { 20: rawText, 23: rawText, 1184: rawText },
+      });
+      transfers.push({
+        fields: result.fields.map((field) => field.name),
+        rows: result.rows.length,
+      });
+      return { ...empty, ...result };
+    }
+    transport.mockImplementation(async (_input, init) => {
+      const body = JSON.parse(String(init?.body)) as Payload;
+      return Response.json(
+        "queries" in body
+          ? { results: await Promise.all(body.queries.map(execute)) }
+          : await execute(body),
+      );
+    });
+    const { getLatestTextMoment, getPublishedMomentCount, getSearchContent } =
+      await import("../server/content");
+    const postedAt = "2026-12-04T00:00:00.000Z";
+    await expect(getLatestTextMoment()).resolves.toEqual({ content: "newest words", postedAt });
+    await expect(getPublishedMomentCount()).resolves.toBe(5);
+    const search = await getSearchContent("en");
+    expect(search.moments.map((row) => row.key)).toEqual(["a", "z", "newest", "aa"]);
+    expect(search.moments[2]).toEqual({ key: "newest", content: "newest words", postedAt });
+    expect(transfers[0]?.fields.toSorted()).toEqual(["content", "posted_at"]);
+    expect(transfers.map((transfer) => transfer.rows)).toEqual([1, 1, 4]);
+    expect(transfers[2]?.fields.toSorted()).toEqual(["content", "key", "posted_at"]);
+
+    await pg.exec("DELETE FROM moments WHERE key = 'newest'");
+    updateTag("moments");
+    await expect(getLatestTextMoment()).resolves.toMatchObject({ content: "first pinned" });
+    await pg.exec("DELETE FROM moments WHERE draft = false AND content <> ''");
+    updateTag("moments");
+    await expect(getLatestTextMoment()).resolves.toBeNull();
+    await expect(getPublishedMomentCount()).resolves.toBe(1);
+    await pg.exec("DELETE FROM moments WHERE key = 'media'");
+    updateTag("moments");
+    await expect(getPublishedMomentCount()).resolves.toBe(0);
+  }, 30_000);
+
   it("batches seven distinct content reads and retains one independent catalogue read", async () => {
     const response = await request("en");
     expect(response.status).toBe(200);

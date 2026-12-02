@@ -98,15 +98,13 @@ export async function GET(request: Request, { params }: { params: Promise<{ loca
         href: `/idols/${idol.key}`,
         meta: idol.years,
       })),
-    ...moments
-      .filter((moment) => moment.content)
-      .map((moment) => ({
-        kind: "moment" as const,
-        title: "",
-        text: moment.content,
-        href: `/moments#${moment.key}`,
-        meta: stampInZone(moment.postedAt, site.timeZone).time.slice(0, 10),
-      })),
+    ...moments.map((moment) => ({
+      kind: "moment" as const,
+      title: "",
+      text: moment.content,
+      href: `/moments#${moment.key}`,
+      meta: stampInZone(moment.postedAt, site.timeZone).time.slice(0, 10),
+    })),
   ];
 
   return Response.json(

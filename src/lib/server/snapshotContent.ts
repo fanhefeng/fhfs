@@ -1,5 +1,6 @@
 import type { Locale } from "@/i18n/routing";
 import { isNavGroup } from "@/lib/nav";
+import { newestSaid } from "@/lib/moments";
 import type { Post, PostSummary, Secret, SecretSummary } from "./content";
 import { getEditedNoteToc } from "./notebook";
 import type { PublicSnapshot } from "./snapshotSource";
@@ -147,6 +148,13 @@ export const snapshotContent = {
           a.key.localeCompare(b.key),
       );
   },
+  latestTextMoment(this: void, snapshot: PublicSnapshot) {
+    const row = newestSaid(snapshotContent.moments(snapshot));
+    return row ? { content: row.content, postedAt: row.postedAt } : null;
+  },
+  publishedMomentCount(this: void, snapshot: PublicSnapshot) {
+    return snapshot.tables.moments.length;
+  },
   films,
   film(this: void, snapshot: PublicSnapshot, key: string, drafts = false) {
     return drafts ? undefined : films(snapshot).find((row) => row.key === key);
@@ -206,7 +214,10 @@ export const snapshotContent = {
       apps: snapshotContent.apps(snapshot),
       films: snapshotContent.films(snapshot),
       idols: snapshotContent.idols(snapshot),
-      moments: snapshotContent.moments(snapshot),
+      moments: snapshotContent
+        .moments(snapshot)
+        .filter((row) => row.content)
+        .map(({ key, content, postedAt }) => ({ key, content, postedAt })),
     };
   },
 };
