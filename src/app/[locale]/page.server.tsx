@@ -7,7 +7,7 @@ import { localeAlternates } from "@/lib/server/seo";
 
 import { getPosts, getApps, getLatestTextMoment } from "@/lib/server/content";
 import { bypassContentCache } from "@/lib/server/cacheScope";
-import { withPublicResponseBudget } from "@/lib/server/publicResponseBudget";
+import { HOME_SEARCH_BUDGET_MS, withPublicResponseBudget } from "@/lib/server/publicResponseBudget";
 import { snapshotContent } from "@/lib/server/snapshotContent";
 import { readLocalPublicSnapshot } from "@/lib/server/snapshotSource";
 import { getLatestReleases, type Release } from "@/lib/server/github";
@@ -36,21 +36,25 @@ export async function loadPageData(input: PageProps<"/[locale]">) {
     return { locale, ...content, releases };
   };
   if (bypassContentCache()) return read();
-  return withPublicResponseBudget(read, async () => {
-    const releases = new Map<string, Release>();
-    // Optional release badges must not hold up already available site content.
-    if (ready) return { locale, ...ready, releases };
-    const snapshot = await readLocalPublicSnapshot();
-    const moment = snapshotContent.latestTextMoment(snapshot);
-    return {
-      locale,
-      allPosts: snapshotContent.posts(snapshot, locale),
-      allApps: snapshotContent.apps(snapshot),
-      moments: moment ? [moment] : [],
-      snapshotAt: snapshot.publishedAt,
-      releases,
-    };
-  });
+  return withPublicResponseBudget(
+    read,
+    async () => {
+      const releases = new Map<string, Release>();
+      // Optional release badges must not hold up already available site content.
+      if (ready) return { locale, ...ready, releases };
+      const snapshot = await readLocalPublicSnapshot();
+      const moment = snapshotContent.latestTextMoment(snapshot);
+      return {
+        locale,
+        allPosts: snapshotContent.posts(snapshot, locale),
+        allApps: snapshotContent.apps(snapshot),
+        moments: moment ? [moment] : [],
+        snapshotAt: snapshot.publishedAt,
+        releases,
+      };
+    },
+    { budgetMs: HOME_SEARCH_BUDGET_MS },
+  );
 }
 
 export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {

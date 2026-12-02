@@ -3,7 +3,11 @@ import { createHash } from "node:crypto";
 import { DrizzleQueryError } from "drizzle-orm/errors";
 import bundled from "../../../backup/db.json";
 import { unstable_cache, updateTag } from "../server/cache";
-import { withContentCacheBypass } from "../server/cacheScope";
+import {
+  publicSnapshotMissed,
+  withContentCacheBypass,
+  withPublicTransportSignal,
+} from "../server/cacheScope";
 import { isNeonUnavailable } from "../server/neonAvailability";
 import { snapshotContent } from "../server/snapshotContent";
 import { parsePublicSnapshot, readPublicSnapshot } from "../server/snapshotSource";
@@ -151,6 +155,74 @@ describe("public reads during a Neon outage", () => {
     await expect(getter()).resolves.toBe("live");
     expect(read).toHaveBeenCalledTimes(2);
     expect(readPublicSnapshot).toHaveBeenCalledTimes(1);
+  });
+
+  it("never caches a deadline snapshot or a late live result from an aborted read", async () => {
+    vi.useFakeTimers();
+    const late = Promise.withResolvers<string>();
+    const read = vi
+      .fn<() => Promise<string>>()
+      .mockReturnValueOnce(late.promise)
+      .mockResolvedValue("fresh");
+    const getter = unstable_cache(
+      read,
+      ["outage-late-cache"],
+      { publicRead: true },
+      () => "snapshot",
+    );
+    const settled = vi.fn();
+    const first = withContentCacheBypass(false, getter).then(settled);
+    await vi.advanceTimersByTimeAsync(19_000);
+    expect(settled).toHaveBeenCalledWith("snapshot");
+    await first;
+    late.resolve("late");
+    await vi.advanceTimersByTimeAsync(0);
+    await expect(withContentCacheBypass(false, getter)).resolves.toBe("fresh");
+    await expect(withContentCacheBypass(false, getter)).resolves.toBe("fresh");
+    expect(read).toHaveBeenCalledTimes(2);
+  });
+
+  it("uses the remaining request time for sequential getters and skips new I/O after expiry", async () => {
+    vi.useFakeTimers();
+    const read = vi.fn((_key: string) => new Promise<string>(() => {}));
+    const getter = unstable_cache(read, ["sequential"], { publicRead: true }, () => "snapshot");
+    const completed = vi.fn();
+    const pending = withContentCacheBypass(false, async () => {
+      await new Promise((resolve) => setTimeout(resolve, 10_000));
+      const first = await getter("one");
+      completed(first, await getter("two"));
+    });
+    await vi.advanceTimersByTimeAsync(18_501);
+    expect(completed).toHaveBeenCalledWith("snapshot", "snapshot");
+    expect(read.mock.calls).toEqual([["one"]]);
+    await pending;
+  });
+
+  it("marks missing snapshot rows at the deadline and leaves preview and parent budgets in control", async () => {
+    vi.useFakeTimers();
+    const late = Promise.withResolvers<string>();
+    const read = vi.fn(() => late.promise);
+    const getter = unstable_cache(
+      read,
+      ["outage-deadline-miss"],
+      { publicRead: true },
+      () => undefined,
+    );
+    const miss = vi.fn();
+    const missing = withContentCacheBypass(false, async () => {
+      await expect(getter()).rejects.toThrow("Public content temporarily unavailable");
+      miss(publicSnapshotMissed());
+    });
+    const protectedRead = withContentCacheBypass(true, getter);
+    const parentRead = withContentCacheBypass(false, () =>
+      withPublicTransportSignal(new AbortController().signal, getter),
+    );
+    await vi.advanceTimersByTimeAsync(21_000);
+    expect(miss).toHaveBeenCalledWith(true);
+    await missing;
+    late.resolve("live");
+    await expect(protectedRead).resolves.toBe("live");
+    await expect(parentRead).resolves.toBe("live");
   });
 
   it("fails closed for snapshot misses and keeps protected reads on Neon", async () => {

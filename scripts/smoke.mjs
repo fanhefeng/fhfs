@@ -1,8 +1,13 @@
 import assert from "node:assert/strict";
 
 const base = new URL(process.argv[2] ?? "http://127.0.0.1:4173");
-const read = async (path, options) =>
-  fetch(new URL(path, base), { signal: AbortSignal.timeout(30_000), ...options });
+async function read(path, options) {
+  try {
+    return await fetch(new URL(path, base), { signal: AbortSignal.timeout(30_000), ...options });
+  } catch (cause) {
+    throw new Error(`Smoke request failed for ${path}`, { cause });
+  }
+}
 const sitemap = await read("/sitemap.xml");
 assert.equal(sitemap.status, 200, "sitemap responds");
 const xml = await sitemap.text();

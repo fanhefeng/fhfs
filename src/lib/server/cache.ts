@@ -1,6 +1,12 @@
-import { bypassContentCache, recordSnapshotMiss, sharePendingRead } from "./cacheScope";
+import {
+  bypassContentCache,
+  publicTransportSignal,
+  recordSnapshotMiss,
+  sharePendingRead,
+} from "./cacheScope";
 import { PublicReadError, withPublicRead } from "./publicRead";
-import { type PublicSnapshot, readPublicSnapshot } from "./snapshotSource";
+import { withPublicResponseBudget } from "./publicResponseBudget";
+import { type PublicSnapshot, readLocalPublicSnapshot, readPublicSnapshot } from "./snapshotSource";
 
 type Entry = { value: unknown; expires: number; tags: string[]; order: number };
 const entries = new Map<string, Entry>();
@@ -20,7 +26,15 @@ export function unstable_cache<A extends unknown[], R>(
     const key = JSON.stringify([keys, args]);
     const existing = entries.get(key);
     if (existing && existing.expires > Date.now()) return existing.value as R;
-    return sharePendingRead(`${revision}:${key}`, async () => {
+    const projectSnapshot = async (load: () => Promise<PublicSnapshot>) => {
+      const fallback = fromSnapshot?.(await load(), ...args);
+      if (fallback === undefined) {
+        recordSnapshotMiss();
+        throw new PublicReadError(true);
+      }
+      return fallback;
+    };
+    const readAndCache = async () => {
       const started = Date.now();
       const order = ++readOrder;
       const atRevision = revision;
@@ -30,14 +44,14 @@ export function unstable_cache<A extends unknown[], R>(
           ? await withPublicRead(keys[0] ?? "content", () => read(...args))
           : await read(...args);
       } catch (error) {
-        if (!(error instanceof PublicReadError) || !error.snapshotEligible || !fromSnapshot)
+        if (
+          publicTransportSignal()?.aborted ||
+          !(error instanceof PublicReadError) ||
+          !error.snapshotEligible ||
+          !fromSnapshot
+        )
           throw error;
-        const fallback = fromSnapshot(await readPublicSnapshot(), ...args);
-        if (fallback === undefined) {
-          recordSnapshotMiss();
-          throw error;
-        }
-        return fallback; // Snapshot data never enters the live cache.
+        return projectSnapshot(readPublicSnapshot);
       }
       const lifetime = Math.max(
         0,
@@ -48,7 +62,9 @@ export function unstable_cache<A extends unknown[], R>(
       );
       const expires = started + lifetime * 1000;
       // A save during this read must not repopulate the cache with pre-save data.
-      if (revision !== atRevision || expires <= Date.now()) return value;
+      // A transport can ignore abort and return after its snapshot response was sent.
+      if (publicTransportSignal()?.aborted || revision !== atRevision || expires <= Date.now())
+        return value;
       if ((entries.get(key)?.order ?? -Infinity) > order) return value;
       if (entries.size >= 512) entries.delete(entries.keys().next().value!);
       entries.set(key, {
@@ -58,7 +74,12 @@ export function unstable_cache<A extends unknown[], R>(
         tags: options.tags ?? [],
       });
       return value;
-    });
+    };
+    return sharePendingRead(`${revision}:${key}`, () =>
+      options.publicRead && fromSnapshot && !publicTransportSignal()
+        ? withPublicResponseBudget(readAndCache, () => projectSnapshot(readLocalPublicSnapshot))
+        : readAndCache(),
+    );
   };
 }
 export function updateTag(tag: string) {
