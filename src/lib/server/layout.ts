@@ -5,14 +5,16 @@ import { trackFiles } from "@/lib/server/trackFiles";
 import { showDrafts } from "@/lib/server/auth/session";
 import { notFound } from "@/lib/navigation";
 import { bypassContentCache } from "./cacheScope";
-import { withPublicResponseBudget } from "./publicResponseBudget";
+import { HOME_SEARCH_BUDGET_MS, withPublicResponseBudget } from "./publicResponseBudget";
 import { snapshotContent } from "./snapshotContent";
 import { readLocalPublicSnapshot } from "./snapshotSource";
 
 export async function loadLayout(locale: string, home = false) {
   if (locale !== "zh" && locale !== "en") notFound();
   const homeRead = <T>(live: () => Promise<T>, fallback: () => Promise<T>) =>
-    home && !bypassContentCache() ? withPublicResponseBudget(live, fallback) : live();
+    home && !bypassContentCache()
+      ? withPublicResponseBudget(live, fallback, { budgetMs: HOME_SEARCH_BUDGET_MS })
+      : live();
   const [messages, rows, preview] = await Promise.all([
     homeRead(
       () => getMessages(locale),

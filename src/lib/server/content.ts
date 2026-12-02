@@ -1,5 +1,7 @@
 import "@tanstack/react-start/server-only";
 import { unstable_cache } from "@/lib/server/cache";
+import { bypassContentCache, publicTransportSignal } from "./cacheScope";
+import { withPublicResponseBudget } from "./publicResponseBudget";
 import { and, asc, desc, eq, getTableColumns, ne, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
@@ -900,7 +902,10 @@ const loadCopyOverrides = unstable_cache(
  */
 export async function getCopyOverrides(locale: Locale): Promise<Record<string, unknown>> {
   try {
-    return await loadCopyOverrides(locale);
+    const read = () => loadCopyOverrides(locale);
+    return await (bypassContentCache() || publicTransportSignal()
+      ? read()
+      : withPublicResponseBudget(read, () => Promise.resolve({})));
   } catch {
     // The public read boundary records only safe diagnostics, never SQL or parameters.
     console.warn("copy overrides unavailable, using message catalogue");

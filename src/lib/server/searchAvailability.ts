@@ -4,7 +4,7 @@ import type { Locale } from "@/i18n/routing";
 import { bypassContentCache } from "./cacheScope";
 import { getSearchContent } from "./content";
 import { PublicReadError } from "./publicRead";
-import { withPublicResponseBudget } from "./publicResponseBudget";
+import { HOME_SEARCH_BUDGET_MS, withPublicResponseBudget } from "./publicResponseBudget";
 import { snapshotContent } from "./snapshotContent";
 import { readLocalPublicSnapshot, readPublicSnapshot, type PublicSnapshot } from "./snapshotSource";
 
@@ -56,6 +56,6 @@ export async function loadSearchResponse(
       liveContent
         ? { content: liveContent, messages: await getDefaultMessages(locale) }
         : fromSnapshot(locale, readLocalPublicSnapshot),
-    requestSignal,
+    { requestSignal, budgetMs: HOME_SEARCH_BUDGET_MS },
   );
 }

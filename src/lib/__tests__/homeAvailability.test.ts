@@ -59,7 +59,7 @@ describe("public homepage response deadline", () => {
           return value;
         }),
       );
-      await vi.advanceTimersByTimeAsync(19_000);
+      await vi.advanceTimersByTimeAsync(12_000);
       expect(done).toHaveBeenCalledOnce();
       const [home, layout] = await request;
       expect(home.snapshotAt).toBe(snapshot.publishedAt);
@@ -81,7 +81,7 @@ describe("public homepage response deadline", () => {
   it("keeps slow live content when optional releases are still pending", async () => {
     const text = { content: "live text", postedAt: "2026-12-02T00:00:00Z" };
     vi.mocked(getLatestTextMoment).mockImplementation(
-      () => new Promise((resolve) => setTimeout(() => resolve(text), 18_000)),
+      () => new Promise((resolve) => setTimeout(() => resolve(text), 11_500)),
     );
     vi.mocked(getLatestReleases).mockImplementation(stuck);
     vi.mocked(getMessages).mockImplementation(stuck);
@@ -90,7 +90,7 @@ describe("public homepage response deadline", () => {
       done();
       return value;
     });
-    await vi.advanceTimersByTimeAsync(19_000);
+    await vi.advanceTimersByTimeAsync(12_000);
     expect(done).toHaveBeenCalledOnce();
     const [home, layout] = await request;
     expect(home.moments).toEqual([text]);

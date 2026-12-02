@@ -254,8 +254,8 @@ describe("search read aggregation", () => {
     );
   });
 
-  it("keeps 18-second live content and falls back to default copy if that read is still stuck", async () => {
-    const { PUBLIC_RESPONSE_BUDGET_MS } = await import("../server/publicResponseBudget");
+  it("keeps live content that arrives just before the response deadline when copy is stuck", async () => {
+    const { HOME_SEARCH_BUDGET_MS } = await import("../server/publicResponseBudget");
     vi.useFakeTimers();
     vi.spyOn(console, "info").mockImplementation(() => {});
     const copyStarted = Promise.withResolvers<AbortSignal>();
@@ -264,7 +264,7 @@ describe("search read aggregation", () => {
       const body = JSON.parse(String(init?.body)) as Payload;
       if ("queries" in body) {
         contentStarted.resolve();
-        await new Promise((resolve) => setTimeout(resolve, 18_000));
+        await new Promise((resolve) => setTimeout(resolve, HOME_SEARCH_BUDGET_MS - 500));
         return fixture(init);
       }
       copyStarted.resolve(init!.signal!);
@@ -272,7 +272,7 @@ describe("search read aggregation", () => {
     });
     const response = request("en");
     const [signal] = await Promise.all([copyStarted.promise, contentStarted.promise]);
-    await vi.advanceTimersByTimeAsync(PUBLIC_RESPONSE_BUDGET_MS);
+    await vi.advanceTimersByTimeAsync(HOME_SEARCH_BUDGET_MS);
     const result = await response;
     expect(result.status).toBe(200);
     expect(result.headers.get("X-FHFS-Snapshot-At")).toBeNull();
@@ -283,7 +283,7 @@ describe("search read aggregation", () => {
   });
 
   it("serves a marked public snapshot when Neon stalls and retries live content on the next request", async () => {
-    const { PUBLIC_RESPONSE_BUDGET_MS } = await import("../server/publicResponseBudget");
+    const { HOME_SEARCH_BUDGET_MS } = await import("../server/publicResponseBudget");
     vi.useFakeTimers();
     const started = Promise.withResolvers<AbortSignal>();
     transport.mockImplementation(async (input, init) => {
@@ -302,7 +302,7 @@ describe("search read aggregation", () => {
     });
     const response = request("zh");
     const signal = await started.promise;
-    await vi.advanceTimersByTimeAsync(PUBLIC_RESPONSE_BUDGET_MS);
+    await vi.advanceTimersByTimeAsync(HOME_SEARCH_BUDGET_MS);
     const result = await response;
     expect(result.status).toBe(200);
     expect(result.headers.get("X-FHFS-Content-Status")).toBe("snapshot");

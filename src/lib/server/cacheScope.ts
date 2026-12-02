@@ -2,6 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 
 const scope = new AsyncLocalStorage<{
   bypass: boolean;
+  startedAt: number;
   pending: Map<string, Promise<unknown>>;
   snapshotMiss?: boolean;
 }>();
@@ -18,7 +19,10 @@ export function publicTransportSignal() {
 
 /** Pending I/O promises belong to their HTTP request, never the Worker isolate. */
 export function withContentCacheBypass<T>(bypass: boolean, read: () => T): T {
-  return scope.run({ bypass, pending: new Map() }, read);
+  return scope.run({ bypass, startedAt: performance.now(), pending: new Map() }, read);
+}
+export function contentRequestStartedAt() {
+  return scope.getStore()?.startedAt;
 }
 export function bypassContentCache(): boolean {
   return scope.getStore()?.bypass === true;
