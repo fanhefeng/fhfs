@@ -3,7 +3,10 @@ name: cloud monitor
 on:
   schedule:
     - cron: "11 1,4,7,10,13,16,19,22 * * *" # Every three hours, off the busy hour boundary.
-  # Audit upstream results on the schedule without triggering on every completion.
+  workflow_run:
+    workflows: [private backup, backup, native admin flows]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -15,11 +18,17 @@ concurrency:
 
 jobs:
   audit:
-    if: vars.MONITOR_ENABLED == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    if: >-
+      vars.MONITOR_ENABLED == 'true' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.head_branch == github.event.repository.default_branch &&
+        contains(fromJSON('["push","schedule","workflow_dispatch"]'), github.event.workflow_run.event)))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      # Secrets are available only to the job running the default-branch revision.
+      # On workflow_run github.sha is the default-branch commit, independent of the upstream code.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}

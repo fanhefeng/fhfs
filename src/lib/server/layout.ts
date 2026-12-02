@@ -1,14 +1,24 @@
 import "@tanstack/react-start/server-only";
-import { getMessages } from "@/i18n/server";
+import { getDefaultMessages, getMessages } from "@/i18n/server";
 import { getAllNavItems } from "@/lib/server/content";
 import { trackFiles } from "@/lib/server/trackFiles";
 import { showDrafts } from "@/lib/server/auth/session";
 import { notFound } from "@/lib/navigation";
-export async function loadLayout(locale: string) {
+import { bypassContentCache } from "./cacheScope";
+import { withPublicResponseBudget } from "./publicResponseBudget";
+import { snapshotContent } from "./snapshotContent";
+import { readLocalPublicSnapshot } from "./snapshotSource";
+
+export async function loadLayout(locale: string, home = false) {
   if (locale !== "zh" && locale !== "en") notFound();
+  const homeRead = <T>(live: () => Promise<T>, fallback: () => Promise<T>) =>
+    home && !bypassContentCache() ? withPublicResponseBudget(live, fallback) : live();
   const [messages, rows, preview] = await Promise.all([
-    getMessages(locale),
-    getAllNavItems(),
+    homeRead(
+      () => getMessages(locale),
+      () => getDefaultMessages(locale),
+    ),
+    homeRead(getAllNavItems, async () => snapshotContent.navItems(await readLocalPublicSnapshot())),
     showDrafts(),
   ]);
   const toLink = (row: (typeof rows)[number]) => ({

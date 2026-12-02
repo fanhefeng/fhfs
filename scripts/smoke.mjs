@@ -40,11 +40,11 @@ for (const path of ["/fr", "/fr/search.json", "/fr/rss.xml"])
 
 const home = await read("/zh");
 assert.equal(home.status, 200);
-const snapshot = /data-public-snapshot="[^"]+"/.test(await home.text());
+assert.match(await home.text(), /<main\b/);
 const missingArticle = await read("/zh/blog/this-page-does-not-exist");
-if (snapshot) {
+// The homepage can use its deadline fallback while a separate article request completes live.
+if (missingArticle.headers.get("x-fhfs-content-status") === "snapshot-miss") {
   assert.equal(missingArticle.status, 503, "article absent from the outage snapshot");
-  assert.equal(missingArticle.headers.get("x-fhfs-content-status"), "snapshot-miss");
   assert.match(missingArticle.headers.get("cache-control"), /no-store/);
   assert.match(missingArticle.headers.get("retry-after"), /^\d+$/);
 } else {
@@ -113,5 +113,5 @@ assert.match(home.headers.get("content-security-policy"), /frame-ancestors 'none
 assert.match(home.headers.get("cache-control"), /no-store/);
 assert.deepEqual(failures, []);
 console.log(
-  `Verified ${checked} ${snapshot ? "snapshot" : "live"} sitemap pages, bilingual feeds/search, local share images, 404s, native admin auth, CSRF, assets, and security headers.`,
+  `Verified ${checked} sitemap pages, bilingual feeds/search, local share images, missing articles, native admin auth, CSRF, assets, and security headers.`,
 );

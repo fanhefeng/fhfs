@@ -21,6 +21,7 @@ export default function HomePage({
   data: Awaited<ReturnType<typeof import("./page.server").loadPageData>>;
 }) {
   const { locale, allPosts, allApps, moments, releases } = data;
+  const snapshotAt = data.snapshotAt ?? allPosts[0]?.snapshotAt;
   const t = useTranslations("home");
   const th = useTranslations("grove");
   const td = useTranslations("splash");
@@ -95,9 +96,9 @@ export default function HomePage({
         enterHint={td("enterHint")}
       />
       <main id="main" className="flex-1">
-        {allPosts[0]?.snapshotAt && (
+        {snapshotAt && (
           <div className="mx-auto max-w-[720px] px-6 pt-24">
-            <SnapshotNotice locale={locale} snapshotAt={allPosts[0]?.snapshotAt} />
+            <SnapshotNotice locale={locale} snapshotAt={snapshotAt} />
           </div>
         )}
         <JsonLd

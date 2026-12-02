@@ -4,7 +4,7 @@ import { neonConfig } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 import { withConnectionRetry } from "../lib/retryFetch";
 import { observePublicReadAttempt } from "../lib/server/publicRead";
-import { searchTransportSignal } from "../lib/server/cacheScope";
+import { publicTransportSignal } from "../lib/server/cacheScope";
 import * as schema from "./schema";
 
 /**
@@ -44,7 +44,7 @@ if (!url) {
  */
 neonConfig.fetchFunction = withConnectionRetry(
   (input, init) => {
-    const deadline = searchTransportSignal();
+    const deadline = publicTransportSignal();
     if (!deadline) return fetch(input, init);
     const signal = init?.signal ? AbortSignal.any([deadline, init.signal]) : deadline;
     return fetch(input, { ...init, signal });
