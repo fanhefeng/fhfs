@@ -22,7 +22,8 @@ export async function loadPageData(input: PageProps<"/[locale]/life">) {
     getIdols(),
     getFilms(),
   ]);
-  return { locale, rooms, momentCount, secrets, idols, films };
+  // The deployed page reads moments.length when navigating from an open tab.
+  return { locale, rooms, moments: { length: momentCount }, secrets, idols, films };
 }
 
 export const generateMetadata = sectionMetadata("life", "/life");

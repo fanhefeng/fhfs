@@ -19,7 +19,9 @@ export async function loadPageData(input: PageProps<"/[locale]">) {
     getLatestTextMoment(),
   ]);
   const releases = await getLatestReleases(allApps.map(appGithubRepo));
-  return { locale, allPosts, allApps, latestTextMoment, releases };
+  // Tabs opened before a deploy still iterate this list to find the latest text.
+  const moments = latestTextMoment ? [latestTextMoment] : [];
+  return { locale, allPosts, allApps, moments, releases };
 }
 
 export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
