@@ -13,6 +13,26 @@
   其后 336 条是我在另一个 App 上发过的动态（网页版逐页导出，洗掉了内嵌标签与表情码，不标
   `source`、不归文集），其中带的图片、语音和视频放在媒体站（Cloudflare Worker `fhfs-media`）上。
 
+## 实验室作品的 Codevember 来源
+
+其中 26 件实验的题目、交互概念和观察参考来自 Frida Wiig（aquaNeon）的 Codevember 2026。各页链接到相应原作与参考源码。本站的互动场景在本地独立实现，目录与静态回退图从本站场景渲染。织巢沿用实验室现有的程序草条几何。[原作目录](https://codevember.vercel.app/) · [参考提交](https://github.com/aquaNeon/codevember-2026/tree/97836874fff048b2c3718f2b90f397f1c1044310)
+
+## 温室唱片
+
+唱机上展开微缩温室的构图和动画时序参考寻辰沐雨的短片。本站使用 Three.js 重新搭建场景并渲染封面，配乐为本次复刻原创。[原片](https://x.com/Rainandust/status/2128136703286419670)
+
+## 实验室目录预览
+
+目录中的缩略图均裁自本站实验。Grove 取自 `public/grove/moss-plate.webp`，Nest 取自
+`public/lab/nest/still.webp`，滚动视频取自帧序列第 0046 帧。Magazine、Melting Text、
+Liquid Metal、Dissolve 与 Lens Slider 分别使用中英文作品画面。其他实验的新增封面也截自实际运行的本地演示，带翻译内容的画面按语言取用。目录的指针跟随与纵向换图参考 [Codevember](https://codevember.vercel.app/) 的作品索引。
+
+Dissolve 的森林照片由 Łukasz Szmigiel 拍摄，Lens Slider 的河谷照片为 Steve Carter 的
+`river.jpg`，均采用 Unsplash License。[森林照片](https://unsplash.com/photos/forest-trees-jFCViYFYcus) · [照片许可](https://unsplash.com/license)
+
+Neon 缩略图裁自 `docs/readme/door.jpg`。招牌由本站改编自 Espandero 的《Seb’s》，
+预览经过裁切并转为 WebP，沿用 CC BY-SA 4.0。[原作](https://commons.wikimedia.org/wiki/File:Seb%27s.svg) · [许可](https://creativecommons.org/licenses/by-sa/4.0/)
+
 ## 模型与照片
 
 - /lab/photo-parallax 的[鸟居长廊](https://unsplash.com/photos/NYyCqdBOKwc)由 Lin Mei 拍摄，[树下长椅](https://unsplash.com/photos/C-hQpSiUiWk)由 Alina Chernovolova 拍摄，均采用 [Unsplash License](https://unsplash.com/license)。照片及预计算深度图来自[官方演示](https://img-auto-parallax.vercel.app/)。「鸟巢前」是站主提供的个人照片，深度图由 Depth Anything V2 Small 在本地生成，备用视频由同一视差组件渲染。视差组件和五层拆解算法来自 Anthony Fu 的 [img-auto-parallax](https://github.com/antfu/img-auto-parallax)，采用 MIT 许可。

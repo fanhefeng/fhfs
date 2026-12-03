@@ -4,12 +4,7 @@
  * Find editors by the public page they affect. Shared settings have their
  * own group, and changing a public link's visibility leaves its editor here.
  *
- * `/admin/works` is deliberately not listed. The shelf the old /portfolio read
- * is kept — the table, the editor, `saveWork` — for the day a first work is
- * hung (docs/DESIGN-LOG.md, 09-14), but it is empty and nothing out front reads
- * it, so it left the sidebar and the dashboard (2026-09-29) rather than sit
- * there as a section with nothing to do. Its editor still answers at its
- * address.
+ * The unpublished portfolio is a companion editor under Home.
  *
  * Like `./styles`, this file has no runtime imports, for the same reason: the
  * sidebar is a client component, and reaching for `@/db/schema` to name a table
@@ -63,6 +58,7 @@ export const SECTION_GROUPS: AdminGroup[] = [
         blurb: "开场、首页文案、最新文章和软件。",
         view: "/",
         unit: "",
+        tools: [{ href: "/admin/works", label: "备用作品库" }],
       },
       {
         href: "/admin/posts",

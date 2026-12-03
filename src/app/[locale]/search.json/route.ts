@@ -5,11 +5,16 @@ import { loadSearchResponse } from "@/lib/server/searchAvailability";
 import { inLocale } from "@/lib/localized";
 import { stampInZone } from "@/lib/moments";
 import type { SearchEntry } from "@/lib/search";
+import { additionalLabPlates, plates, type Plate } from "@/components/lab/codevember/catalog";
 import { LAB_ENTRIES } from "@/components/lab/entries";
 
 export const dynamic = "force-static";
 // Two indexes and nothing else — the same reason as the feed beside it.
 export const dynamicParams = false;
+
+function plateSearchText(plate: Plate) {
+  return `Codevember ${plate.day} ${plate.title.join(" ")}`;
+}
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -74,12 +79,23 @@ export async function GET(request: Request, { params }: { params: Promise<{ loca
       href: "/software",
       meta: ts(`categories.${app.category}`),
     })),
-    ...LAB_ENTRIES.map((entry) => ({
+    ...additionalLabPlates.map((entry) => ({
       kind: "lab" as const,
       title: tl(`items.${entry.key}.name`),
-      text: `${tl(`items.${entry.key}.tagline`)} ${tl(`items.${entry.key}.summary`)}`,
+      text: `${tl(`items.${entry.key}.summary`)} ${plateSearchText(entry)}`,
       href: `/lab/${entry.slug}`,
     })),
+    ...LAB_ENTRIES.map((entry) => {
+      const seriesPlate = plates.find((plate) => plate.slug === entry.slug);
+      const text = [tl(`items.${entry.key}.tagline`), tl(`items.${entry.key}.summary`)];
+      if (seriesPlate) text.push(plateSearchText(seriesPlate));
+      return {
+        kind: "lab" as const,
+        title: tl(`items.${entry.key}.name`),
+        text: text.join(" "),
+        href: `/lab/${entry.slug}`,
+      };
+    }),
     ...films
       .map((row) => inLocale(row, l))
       .map((film) => ({

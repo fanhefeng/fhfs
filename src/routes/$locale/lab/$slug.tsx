@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
+import { SketchPage } from "@/components/lab/codevember/Detail";
 import Page from "@/app/[locale]/lab/[slug]/page";
 import { routeHead } from "@/lib/metadata";
 const loadPage = createServerFn({ method: "GET" })
@@ -21,5 +22,6 @@ export const Route = createFileRoute("/$locale/lab/$slug")({
   component: RoutePage,
 });
 function RoutePage() {
-  return <Page data={Route.useLoaderData().payload} />;
+  const { payload } = Route.useLoaderData();
+  return payload.kind === "sketch" ? <SketchPage plate={payload.plate} /> : <Page data={payload} />;
 }

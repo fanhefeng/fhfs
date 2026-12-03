@@ -1,3 +1,4 @@
+import { additionalLabPlates } from "@/components/lab/codevember/catalog";
 import type { Metadata } from "@/lib/metadata";
 import { notFound } from "@/lib/navigation";
 import { hasLocale } from "use-intl";
@@ -63,6 +64,22 @@ const STUDY_KEYS: Record<LabEntry["key"], string[]> = {
     "refreshing",
     "refreshed",
   ],
+  glasshouseOnVinyl: [
+    "label",
+    "controls",
+    "progress",
+    "play",
+    "pause",
+    "replay",
+    "sound",
+    "fullscreen",
+    "exitFullscreen",
+    "loading",
+    "fallback",
+    "saveData",
+    "audioError",
+    "credit",
+  ],
   photoParallax: [
     "sceneLabel",
     "templeScene",
@@ -103,6 +120,20 @@ const STUDY_KEYS: Record<LabEntry["key"], string[]> = {
     "reducedHint",
     "viewpoint",
     "credit",
+  ],
+  nest: [
+    "label",
+    "run",
+    "play",
+    "pause",
+    "replay",
+    "progress",
+    "fallback",
+    "credit",
+    "controls",
+    "drag",
+    "turnLeft",
+    "turnRight",
   ],
   magazine: [
     "label",
@@ -254,7 +285,11 @@ export async function loadPageData(input: PageProps<"/[locale]/lab/[slug]">) {
   const locale = await pageLocale(params);
   const { slug } = await params;
   const entry = labEntry(slug);
-  if (!entry) notFound();
+  if (!entry) {
+    const plate = additionalLabPlates.find((item) => item.slug === slug);
+    if (!plate) notFound();
+    return { kind: "sketch" as const, plate };
+  }
   const t = await getTranslations({ locale: input.params.locale, namespace: "lab" });
   const ns = `items.${entry.key}` as const;
   const text: StudyText = { hint: t("hint") };
@@ -335,7 +370,7 @@ export async function loadPageData(input: PageProps<"/[locale]/lab/[slug]">) {
       };
     });
   }
-  return { locale, slug, entry, ns, text, entries, cards, wall, standIn };
+  return { kind: "study" as const, locale, slug, entry, ns, text, entries, cards, wall, standIn };
 }
 
 export async function generateMetadata({
@@ -343,7 +378,7 @@ export async function generateMetadata({
 }: PageProps<"/[locale]/lab/[slug]">): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
-  const entry = labEntry(slug);
+  const entry = labEntry(slug) ?? additionalLabPlates.find((item) => item.slug === slug);
   if (!entry) return {};
   const t = await getTranslations({ locale, namespace: "lab" });
   return {

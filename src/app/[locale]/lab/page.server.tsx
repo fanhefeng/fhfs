@@ -2,7 +2,7 @@ import { pageLocale } from "@/i18n/page";
 
 import { sectionMetadata } from "@/lib/server/seo";
 
-import { LAB_ENTRIES } from "@/components/lab/entries";
+import { labDirectory } from "@/components/lab/directory";
 
 export async function loadPageData(input: PageProps<"/[locale]/lab">) {
   const { params } = input;
@@ -10,4 +10,6 @@ export async function loadPageData(input: PageProps<"/[locale]/lab">) {
   return {};
 }
 
-export const generateMetadata = sectionMetadata("lab", "/lab", { count: LAB_ENTRIES.length });
+export const generateMetadata = sectionMetadata("lab", "/lab", {
+  count: labDirectory.length,
+});

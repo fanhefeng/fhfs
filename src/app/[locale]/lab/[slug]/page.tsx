@@ -1,6 +1,8 @@
+import { LabNeighbours } from "@/components/lab/LabNeighbours";
+import { StudyCredit } from "@/components/lab/codevember/StudyCredit";
 import { Link } from "@/i18n/navigation";
 
-import { labNeighbours, sourceUrl, type LabEntry, type LabSlug } from "@/components/lab/entries";
+import { sourceUrl, type LabSlug } from "@/components/lab/entries";
 import { GROVE_PALETTE_KEYS } from "@/lib/grove/palettes";
 import { StudySpec, type SpecRow } from "@/components/lab/StudySpec";
 import {
@@ -35,42 +37,30 @@ const STUDY_FILES: Partial<Record<LabSlug, () => Record<string, string>>> = {
     bench: asset("/lab/photo-parallax/bench.jpg"),
     benchDepth: asset("/lab/photo-parallax/bench.depth.png"),
   }),
+  "glasshouse-on-vinyl": () => ({
+    poster: asset("/lab/glasshouse-on-vinyl/poster.jpg"),
+    score: asset("/lab/glasshouse-on-vinyl/garden.m4a"),
+  }),
+  nest: () => ({ poster: asset("/lab/nest/still.webp") }),
   "scroll-video": () => ({ frames: asset("/lab/scroll-video/frames/") }),
   dissolve: () => ({ image: asset("/lab/dissolve/forest.jpg") }),
   grove: () => ({ plate: asset("/grove/moss-plate.webp") }),
   "lens-slider": () =>
     Object.fromEntries(LENS_SLIDES.map((name) => [name, asset(`/lab/lens/${name}.jpg`)])),
 };
-function Neighbour({
-  entry,
-  label,
-  name,
-  side,
-}: {
-  entry: LabEntry;
-  label: string;
-  name: string;
-  side: "prev" | "next";
-}) {
-  const end = side === "next";
-  return (
-    <Link
-      href={`/lab/${entry.slug}`}
-      className={`group flex min-h-11 flex-col gap-1.5 py-5${end ? " items-end text-right" : ""}`}
-    >
-      <span className="font-mono text-meta uppercase tracking-meta text-fg-tertiary">
-        {label} · {entry.ordinal}
-      </span>
-      <span className="text-body text-fg underline decoration-transparent underline-offset-4 transition-colors group-hover:text-accent group-hover:decoration-current group-focus-visible:decoration-current">
-        {name}
-      </span>
-    </Link>
-  );
-}
+const STUDY_REFERENCES: Partial<Record<LabSlug, string>> = {
+  "glasshouse-on-vinyl": "https://x.com/Rainandust/status/2128136703286419670",
+  "photo-parallax": "https://github.com/antfu/img-auto-parallax",
+  nest: "https://x.com/aqua_ne0n/status/2127410698418553122",
+};
+
 export default function LabDemoPage({
   data,
 }: {
-  data: Awaited<ReturnType<typeof import("./page.server").loadPageData>>;
+  data: Extract<
+    Awaited<ReturnType<typeof import("./page.server").loadPageData>>,
+    { kind: "study" }
+  >;
 }) {
   const { entry, ns, text, entries, cards, wall, standIn } = data;
   const t = useTranslations("lab");
@@ -101,7 +91,7 @@ export default function LabDemoPage({
       : entry.slug === "screening" || entry.slug === "statue"
         ? text.credit
         : null;
-  const { prev, next } = labNeighbours(entry.slug);
+  const referenceUrl = STUDY_REFERENCES[entry.slug];
   return (
     <main id="main" className="flex-1">
       <header className="mx-auto w-full max-w-[720px] px-6 pt-24 pb-10">
@@ -142,9 +132,9 @@ export default function LabDemoPage({
 
       <section className="mx-auto w-full max-w-[720px] px-6 pb-28 pt-20">
         <p className="text-body text-fg-secondary">{t(`${ns}.note`)}</p>
-        {entry.slug === "photo-parallax" && (
+        {referenceUrl && (
           <a
-            href="https://github.com/antfu/img-auto-parallax"
+            href={referenceUrl}
             target="_blank"
             rel="noreferrer"
             className="mt-2 inline-flex min-h-11 items-center font-mono text-meta text-fg-tertiary underline decoration-line underline-offset-4 transition-colors hover:text-accent focus-visible:text-accent"
@@ -152,6 +142,7 @@ export default function LabDemoPage({
             {text.credit}
           </a>
         )}
+        {entry.slug === "nest" && <StudyCredit day="024" />}
         {credit && <p className="mt-4 font-mono text-meta text-fg-tertiary">{credit}</p>}
 
         {spec && <StudySpec title={t(`${ns}.specTitle`)} rows={spec} />}
@@ -183,33 +174,7 @@ export default function LabDemoPage({
           </ul>
         </section>
 
-        {/* The studies either side, in the index's order — ordinal and name —
-            so the series reads through without a trip back to the index. */}
-        <nav
-          aria-label={t("studyNav")}
-          className="mt-12 grid grid-cols-2 gap-6 border-y border-line"
-        >
-          {prev ? (
-            <Neighbour
-              entry={prev}
-              label={t("prev")}
-              name={t(`items.${prev.key}.name`)}
-              side="prev"
-            />
-          ) : (
-            <span aria-hidden="true" />
-          )}
-          {next ? (
-            <Neighbour
-              entry={next}
-              label={t("next")}
-              name={t(`items.${next.key}.name`)}
-              side="next"
-            />
-          ) : (
-            <span aria-hidden="true" />
-          )}
-        </nav>
+        <LabNeighbours slug={entry.slug} />
 
         <Link
           href="/lab"

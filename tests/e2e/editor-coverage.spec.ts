@@ -29,6 +29,11 @@ test("the admin modules lead to the corresponding public pages and editors", asy
     "/admin/copy?ns=home",
   );
 
+  await modules.getByRole("link", { name: "备用作品库" }).click();
+  await expect(modules.getByRole("heading", { name: "备用作品库" })).toBeVisible();
+  await modules.getByRole("link", { name: "首页", exact: true }).click();
+  await expect(page).toHaveURL(/\/admin\/home$/);
+
   await page.goto("/admin/lab");
   const studies = modules.locator('a[href*="study="]');
   const publicIndex = await page.request.get("/zh/lab");
@@ -37,7 +42,21 @@ test("the admin modules lead to the corresponding public pages and editors", asy
       (match) => match[1],
     ),
   );
-  await expect(studies).toHaveCount(publicSlugs.size);
+  const editorSlugs = await studies.evaluateAll((links) =>
+    links.map((link) =>
+      new URL(link.getAttribute("href")!, location.origin).searchParams.get("study"),
+    ),
+  );
+  expect(new Set(editorSlugs)).toEqual(publicSlugs);
+  expect(editorSlugs).toHaveLength(publicSlugs.size);
+  await modules.locator('a[href="/admin/copy?ns=lab&study=chiffon-veil"]').click();
+  await expect(page.locator('[name="lab.items.chiffonVeil.name.zh"]')).toBeVisible();
+  await expect(page.locator('[name="lab.items.chiffonVeil.summary.en"]')).toBeVisible();
+  await expect(page.getByRole("link", { name: "看前台" })).toHaveAttribute(
+    "href",
+    "/zh/lab/chiffon-veil",
+  );
+  await modules.getByRole("link", { name: "实验室", exact: true }).click();
   await modules.locator('a[href="/admin/copy?ns=lab&study=changelog"]').click();
   await expect(page.locator('[name="lab.items.changelog.name.zh"]')).toBeVisible();
   await expect(page.locator('[name="lab.items.grove.name.zh"]')).toHaveCount(0);

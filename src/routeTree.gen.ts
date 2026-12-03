@@ -68,6 +68,8 @@ import { Route as LocaleBlogSlugOpengraphImageRouteImport } from './routes/$loca
 import { Route as LocaleBlogNotesIndexRouteImport } from './routes/$locale/blog/notes/index'
 import { Route as LocaleBlogNotesSlugRouteImport } from './routes/$locale/blog/notes/$slug'
 import { Route as LocaleBlogTagsTagRouteImport } from './routes/$locale/blog/tags/$tag'
+import { Route as LocaleLabCodevemberIndexRouteImport } from './routes/$locale/lab/codevember/index'
+import { Route as LocaleLabCodevemberDayRouteImport } from './routes/$locale/lab/codevember/$day'
 import { Route as AdminPostsSlugLocaleIndexRouteImport } from './routes/admin/posts/$slug/$locale.index'
 import { Route as AdminSecretsSlugLocaleIndexRouteImport } from './routes/admin/secrets/$slug/$locale.index'
 
@@ -368,6 +370,17 @@ const LocaleBlogTagsTagRoute = LocaleBlogTagsTagRouteImport.update({
   path: '/blog/tags/$tag',
   getParentRoute: () => LocaleRoute,
 } as any)
+const LocaleLabCodevemberIndexRoute =
+  LocaleLabCodevemberIndexRouteImport.update({
+    id: '/lab/codevember/',
+    path: '/lab/codevember/',
+    getParentRoute: () => LocaleRoute,
+  } as any)
+const LocaleLabCodevemberDayRoute = LocaleLabCodevemberDayRouteImport.update({
+  id: '/lab/codevember/$day',
+  path: '/lab/codevember/$day',
+  getParentRoute: () => LocaleRoute,
+} as any)
 const AdminPostsSlugLocaleIndexRoute =
   AdminPostsSlugLocaleIndexRouteImport.update({
     id: '/posts/$slug/$locale/',
@@ -440,7 +453,9 @@ export interface FileRoutesByFullPath {
   '/$locale/blog/$slug/opengraph-image': typeof LocaleBlogSlugOpengraphImageRoute
   '/$locale/blog/notes/$slug': typeof LocaleBlogNotesSlugRoute
   '/$locale/blog/tags/$tag': typeof LocaleBlogTagsTagRoute
+  '/$locale/lab/codevember/$day': typeof LocaleLabCodevemberDayRoute
   '/$locale/blog/notes/': typeof LocaleBlogNotesIndexRoute
+  '/$locale/lab/codevember/': typeof LocaleLabCodevemberIndexRoute
   '/admin/posts/$slug/$locale/': typeof AdminPostsSlugLocaleIndexRoute
   '/admin/secrets/$slug/$locale/': typeof AdminSecretsSlugLocaleIndexRoute
 }
@@ -501,7 +516,9 @@ export interface FileRoutesByTo {
   '/$locale/blog/$slug/opengraph-image': typeof LocaleBlogSlugOpengraphImageRoute
   '/$locale/blog/notes/$slug': typeof LocaleBlogNotesSlugRoute
   '/$locale/blog/tags/$tag': typeof LocaleBlogTagsTagRoute
+  '/$locale/lab/codevember/$day': typeof LocaleLabCodevemberDayRoute
   '/$locale/blog/notes': typeof LocaleBlogNotesIndexRoute
+  '/$locale/lab/codevember': typeof LocaleLabCodevemberIndexRoute
   '/admin/posts/$slug/$locale': typeof AdminPostsSlugLocaleIndexRoute
   '/admin/secrets/$slug/$locale': typeof AdminSecretsSlugLocaleIndexRoute
 }
@@ -565,7 +582,9 @@ export interface FileRoutesById {
   '/$locale/blog/$slug/opengraph-image': typeof LocaleBlogSlugOpengraphImageRoute
   '/$locale/blog/notes/$slug': typeof LocaleBlogNotesSlugRoute
   '/$locale/blog/tags/$tag': typeof LocaleBlogTagsTagRoute
+  '/$locale/lab/codevember/$day': typeof LocaleLabCodevemberDayRoute
   '/$locale/blog/notes/': typeof LocaleBlogNotesIndexRoute
+  '/$locale/lab/codevember/': typeof LocaleLabCodevemberIndexRoute
   '/admin/posts/$slug/$locale/': typeof AdminPostsSlugLocaleIndexRoute
   '/admin/secrets/$slug/$locale/': typeof AdminSecretsSlugLocaleIndexRoute
 }
@@ -630,7 +649,9 @@ export interface FileRouteTypes {
     | '/$locale/blog/$slug/opengraph-image'
     | '/$locale/blog/notes/$slug'
     | '/$locale/blog/tags/$tag'
+    | '/$locale/lab/codevember/$day'
     | '/$locale/blog/notes/'
+    | '/$locale/lab/codevember/'
     | '/admin/posts/$slug/$locale/'
     | '/admin/secrets/$slug/$locale/'
   fileRoutesByTo: FileRoutesByTo
@@ -691,7 +712,9 @@ export interface FileRouteTypes {
     | '/$locale/blog/$slug/opengraph-image'
     | '/$locale/blog/notes/$slug'
     | '/$locale/blog/tags/$tag'
+    | '/$locale/lab/codevember/$day'
     | '/$locale/blog/notes'
+    | '/$locale/lab/codevember'
     | '/admin/posts/$slug/$locale'
     | '/admin/secrets/$slug/$locale'
   id:
@@ -754,7 +777,9 @@ export interface FileRouteTypes {
     | '/$locale/blog/$slug/opengraph-image'
     | '/$locale/blog/notes/$slug'
     | '/$locale/blog/tags/$tag'
+    | '/$locale/lab/codevember/$day'
     | '/$locale/blog/notes/'
+    | '/$locale/lab/codevember/'
     | '/admin/posts/$slug/$locale/'
     | '/admin/secrets/$slug/$locale/'
   fileRoutesById: FileRoutesById
@@ -1185,6 +1210,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleBlogTagsTagRouteImport
       parentRoute: typeof LocaleRoute
     }
+    '/$locale/lab/codevember/': {
+      id: '/$locale/lab/codevember/'
+      path: '/lab/codevember'
+      fullPath: '/$locale/lab/codevember/'
+      preLoaderRoute: typeof LocaleLabCodevemberIndexRouteImport
+      parentRoute: typeof LocaleRoute
+    }
+    '/$locale/lab/codevember/$day': {
+      id: '/$locale/lab/codevember/$day'
+      path: '/lab/codevember/$day'
+      fullPath: '/$locale/lab/codevember/$day'
+      preLoaderRoute: typeof LocaleLabCodevemberDayRouteImport
+      parentRoute: typeof LocaleRoute
+    }
     '/admin/posts/$slug/$locale/': {
       id: '/admin/posts/$slug/$locale/'
       path: '/posts/$slug/$locale'
@@ -1237,7 +1276,9 @@ interface LocaleRouteChildren {
   LocaleSecretsIndexRoute: typeof LocaleSecretsIndexRoute
   LocaleBlogNotesSlugRoute: typeof LocaleBlogNotesSlugRoute
   LocaleBlogTagsTagRoute: typeof LocaleBlogTagsTagRoute
+  LocaleLabCodevemberDayRoute: typeof LocaleLabCodevemberDayRoute
   LocaleBlogNotesIndexRoute: typeof LocaleBlogNotesIndexRoute
+  LocaleLabCodevemberIndexRoute: typeof LocaleLabCodevemberIndexRoute
 }
 
 const LocaleRouteChildren: LocaleRouteChildren = {
@@ -1263,7 +1304,9 @@ const LocaleRouteChildren: LocaleRouteChildren = {
   LocaleSecretsIndexRoute: LocaleSecretsIndexRoute,
   LocaleBlogNotesSlugRoute: LocaleBlogNotesSlugRoute,
   LocaleBlogTagsTagRoute: LocaleBlogTagsTagRoute,
+  LocaleLabCodevemberDayRoute: LocaleLabCodevemberDayRoute,
   LocaleBlogNotesIndexRoute: LocaleBlogNotesIndexRoute,
+  LocaleLabCodevemberIndexRoute: LocaleLabCodevemberIndexRoute,
 }
 
 const LocaleRouteWithChildren =

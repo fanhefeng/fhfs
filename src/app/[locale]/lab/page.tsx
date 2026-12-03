@@ -1,190 +1,30 @@
-import { Link } from "@/i18n/navigation";
+import { useLocale, useTranslations } from "use-intl";
+import { labDirectory } from "@/components/lab/directory";
+import { plateCover } from "@/components/lab/codevember/cover";
+import { getLabPreview } from "@/components/lab/labPreviewAsset";
+import { LabIndexList } from "@/components/lab/LabIndexList";
 
-import { Reveal } from "@/components/fx/Reveal";
-import { LAB_ENTRIES, LAB_GROUPS } from "@/components/lab/entries";
-import type { CSSProperties } from "react";
-import { useTranslations } from "use-intl";
-const INDEX_CSS = `
-.lab-group { margin-top: 3.5rem; }
-.lab-group + .lab-group { margin-top: 4.5rem; }
-
-.lab-group-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-}
-.lab-group-head h2 { margin: 0; }
-.lab-group-range {
-  font-family: var(--font-stack-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.08em;
-  color: var(--fg-tertiary);
-  font-variant-numeric: tabular-nums;
-}
-.lab-group-lede {
-  margin: 0.6rem 0 0;
-  max-width: 56ch;
-  font-size: 0.9375rem;
-  line-height: 1.65;
-  color: var(--fg-secondary);
-}
-
-.lab-index { margin: 1.5rem 0 0; padding: 0; list-style: none; }
-
-.lab-row { position: relative; border-top: 1px solid var(--line); }
-.lab-row:last-child { border-bottom: 1px solid var(--line); }
-/* The accent rule and title underline mark the whole row as a link. */
-.lab-row::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 1.35rem;
-  bottom: 1.35rem;
-  width: 2px;
-  border-radius: 2px;
-  background: var(--row-accent);
-  opacity: 0;
-  transition: opacity 0.25s ease-out;
-}
-.lab-row:hover::before,
-.lab-row:focus-within::before { opacity: 0.75; }
-
-.lab-link {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: baseline;
-  gap: 0 1rem;
-  padding: 1.35rem 0 1.35rem 1rem;
-  color: inherit;
-  text-decoration: none;
-}
-
-.lab-ordinal {
-  font-family: var(--font-stack-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.08em;
-  color: var(--fg-tertiary);
-}
-
-.lab-body { display: block; min-width: 0; }
-.lab-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.35rem 0.75rem;
-}
-.lab-name {
-  font-size: 1.0625rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: 0.22em;
-  transition: text-decoration-color 0.25s ease-out;
-}
-.lab-link:hover .lab-name,
-.lab-link:focus-visible .lab-name { text-decoration-color: var(--row-accent); }
-/* Beside the name when it fits, on its own line when it does not, and
-   wrapping there — never clipped. Some taglines run to three clauses, and on
-   a phone even the short ones are wider than the column. */
-.lab-tagline {
-  min-width: 0;
-  font-family: var(--font-stack-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--fg-tertiary);
-  overflow-wrap: anywhere;
-}
-.lab-desc {
-  display: block;
-  margin-top: 0.4rem;
-  max-width: 56ch;
-  font-size: 0.9375rem;
-  line-height: 1.65;
-  color: var(--fg-secondary);
-}
-`;
 export default function LabPage({
   data: _data,
 }: {
   data: Awaited<ReturnType<typeof import("./page.server").loadPageData>>;
 }) {
   const t = useTranslations("lab");
+  const locale = useLocale();
+  const studies = labDirectory.map((work, index) => ({
+    href: `/lab/${work.slug}`,
+    name: t(`items.${work.key}.name`),
+    accent: work.accent,
+    preview: "day" in work ? plateCover(work.day) : getLabPreview(work.slug, locale),
+    ordinal: String(index + 1).padStart(3, "0"),
+  }));
   return (
-    <main id="main" className="mx-auto w-full max-w-[720px] flex-1 px-6 pb-24 pt-24">
-      <header>
-        <p className="font-mono text-meta uppercase tracking-meta text-fg-tertiary">
-          {t("kicker")}
-        </p>
-        <h1 className="mt-3 text-display-sm text-fg">{t("title")}</h1>
-        <p className="mt-4 text-body text-fg-secondary">
-          {t("subtitle", { count: LAB_ENTRIES.length })}
-        </p>
-        <nav aria-label={t("groupNav")} className="mt-6 flex flex-wrap gap-x-6 gap-y-1">
-          {LAB_GROUPS.map((group) => (
-            <a
-              key={group}
-              href={`#lab-group-${group}`}
-              className="inline-flex min-h-11 items-center text-caption text-fg-secondary underline decoration-line underline-offset-4 transition-colors hover:text-accent focus-visible:text-accent"
-            >
-              {t(`groups.${group}.title`)}
-            </a>
-          ))}
-        </nav>
+    <main id="main" className="lab-directory">
+      <header className="lab-directory-head">
+        <h1>{t("title")}</h1>
+        <p>{t("subtitle", { count: studies.length })}</p>
       </header>
-
-      {LAB_GROUPS.map((group) => {
-        const entries = LAB_ENTRIES.filter((entry) => entry.group === group);
-        const first = entries[0];
-        const last = entries[entries.length - 1];
-        return (
-          <section key={group} className="lab-group" aria-labelledby={`lab-group-${group}`}>
-            <div className="lab-group-head">
-              <h2
-                id={`lab-group-${group}`}
-                className="scroll-mt-28 text-heading font-semibold text-fg"
-              >
-                {t(`groups.${group}.title`)}
-              </h2>
-              {first && last && (
-                <span className="lab-group-range" aria-hidden="true">
-                  {first.ordinal}–{last.ordinal}
-                </span>
-              )}
-            </div>
-            <p className="lab-group-lede">{t(`groups.${group}.lede`)}</p>
-
-            <Reveal as="ul" className="lab-index" stagger={0.06} role="list">
-              {entries.map((entry) => (
-                <li
-                  key={entry.slug}
-                  className="lab-row"
-                  style={{ "--row-accent": entry.accent } as CSSProperties}
-                >
-                  <Link href={`/lab/${entry.slug}`} className="lab-link">
-                    <span className="lab-ordinal" aria-hidden="true">
-                      {entry.ordinal}
-                    </span>
-                    <span className="lab-body">
-                      <span className="lab-line">
-                        <span className="lab-name">{t(`items.${entry.key}.name`)}</span>
-                        <span className="lab-tagline">{t(`items.${entry.key}.tagline`)}</span>
-                      </span>
-                      <span className="lab-desc">{t(`items.${entry.key}.summary`)}</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </Reveal>
-          </section>
-        );
-      })}
-
-      <style href="lab-index" precedence="medium">
-        {INDEX_CSS}
-      </style>
+      <LabIndexList studies={studies} />
     </main>
   );
 }

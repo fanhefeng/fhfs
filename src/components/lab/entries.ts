@@ -1,8 +1,7 @@
 import { site } from "@/config/site";
 
 /**
- * The lab's table of contents. Each study has its own route,
- * on three shelves the index prints under their own headings.
+ * Studies built for the site, in directory order. Each has its own route.
  *
  * Slug and message key are kept separate on purpose: the URL wants kebab-case
  * and next-intl namespaces want a plain identifier, and pinning them to one
@@ -22,8 +21,10 @@ import { site } from "@/config/site";
  * page links each one to the repository; `lab.test.ts` checks they exist.
  */
 export type LabSlug =
-  | "photo-parallax"
+  | "glasshouse-on-vinyl"
   | "pull-to-refresh"
+  | "photo-parallax"
+  | "nest"
   | "magazine"
   | "scroll-video"
   | "dissolve"
@@ -61,7 +62,7 @@ export type LabSlug =
   | "island";
 
 /**
- * The three shelves of the index, in the order they are printed. `piece`:
+ * Editorial groupings used by the admin hub. `piece`:
  * built for the lab, serving no page. `site`: an effect the site runs on,
  * shown apart from the page it serves. `shell`: what every page carries.
  * The entries below are kept contiguous by shelf, in this order, so the
@@ -75,8 +76,10 @@ export type LabEntry = {
   slug: LabSlug;
   /** Key under the `lab.items` message namespace. */
   key:
-    | "photoParallax"
+    | "glasshouseOnVinyl"
     | "pullToRefresh"
+    | "photoParallax"
+    | "nest"
     | "magazine"
     | "scrollVideo"
     | "dissolve"
@@ -112,7 +115,7 @@ export type LabEntry = {
     | "door"
     | "veil"
     | "island";
-  /** The shelf the index prints this study on. */
+  /** Editorial group used by the admin hub. */
   group: LabGroup;
   /** Index number printed beside the name, editorial-style. */
   ordinal: string;
@@ -268,16 +271,16 @@ export const LAB_ENTRIES: LabEntry[] = [
   },
 
   {
-    slug: "pull-to-refresh",
-    key: "pullToRefresh",
+    slug: "nest",
+    key: "nest",
     group: "piece",
     ordinal: "11",
     added: "2026-12-01",
-    accent: "#a05e49",
+    accent: "#68713b",
     sources: [
-      "components/lab/PullToRefreshDemo.tsx",
-      "lib/client/pullToRefresh.ts",
-      "components/lab/pullToRefresh.module.css",
+      "components/lab/NestDemo.tsx",
+      "components/lab/nestScene.ts",
+      "components/lab/nestGeometry.ts",
     ],
   },
 
@@ -296,6 +299,35 @@ export const LAB_ENTRIES: LabEntry[] = [
     ],
   },
 
+  {
+    slug: "pull-to-refresh",
+    key: "pullToRefresh",
+    group: "piece",
+    ordinal: "13",
+    added: "2026-12-01",
+    accent: "#a05e49",
+    sources: [
+      "components/lab/PullToRefreshDemo.tsx",
+      "lib/client/pullToRefresh.ts",
+      "components/lab/pullToRefresh.module.css",
+    ],
+  },
+
+  {
+    slug: "glasshouse-on-vinyl",
+    key: "glasshouseOnVinyl",
+    group: "piece",
+    ordinal: "14",
+    added: "2026-12-03",
+    accent: "#5b704b",
+    sources: [
+      "components/lab/GlasshouseOnVinylDemo.tsx",
+      "components/lab/glasshouse/scene.js",
+      "components/lab/glasshouse/glasshouse.js",
+      "components/lab/glasshouse/garden.js",
+    ],
+  },
+
   /* ---- from here on: the site's own effects, one per study ---- */
 
   // The manifesto's passage on /about: a pinned screen, the line riding
@@ -304,7 +336,7 @@ export const LAB_ENTRIES: LabEntry[] = [
     slug: "sideways",
     key: "sideways",
     group: "site",
-    ordinal: "13",
+    ordinal: "15",
     added: "2026-09-19",
     accent: "#a0522d",
     sources: [
@@ -318,7 +350,7 @@ export const LAB_ENTRIES: LabEntry[] = [
     slug: "masthead",
     key: "masthead",
     group: "site",
-    ordinal: "14",
+    ordinal: "16",
     added: "2026-09-19",
     accent: "#5c6b73",
     sources: ["components/lab/MastheadDemo.tsx", "components/home/Opening.tsx"],
@@ -328,7 +360,7 @@ export const LAB_ENTRIES: LabEntry[] = [
     slug: "reveal",
     key: "reveal",
     group: "site",
-    ordinal: "15",
+    ordinal: "17",
     added: "2026-09-19",
     accent: "#6b7a68",
     sources: ["components/lab/RevealDemo.tsx", "components/fx/Reveal.tsx"],
@@ -338,7 +370,7 @@ export const LAB_ENTRIES: LabEntry[] = [
     slug: "headline",
     key: "headline",
     group: "site",
-    ordinal: "16",
+    ordinal: "18",
     added: "2026-09-19",
     accent: "#7a6a5c",
     sources: ["components/lab/HeadlineDemo.tsx", "components/blog/PostTitle.tsx"],
@@ -349,7 +381,7 @@ export const LAB_ENTRIES: LabEntry[] = [
     slug: "unmask",
     key: "unmask",
     group: "site",
-    ordinal: "17",
+    ordinal: "19",
     added: "2026-09-19",
     accent: "#6e6458",
     sources: ["components/lab/UnmaskDemo.tsx", "components/blog/PostTitle.tsx"],
@@ -360,7 +392,7 @@ export const LAB_ENTRIES: LabEntry[] = [
     slug: "magnetic",
     key: "magnetic",
     group: "site",
-    ordinal: "18",
+    ordinal: "20",
     added: "2026-09-19",
     accent: "#8b6f3e",
     sources: [
@@ -375,7 +407,7 @@ export const LAB_ENTRIES: LabEntry[] = [
     slug: "glint",
     key: "glint",
     group: "site",
-    ordinal: "19",
+    ordinal: "21",
     added: "2026-09-19",
     accent: "#9a8a6a",
     sources: [
@@ -389,7 +421,7 @@ export const LAB_ENTRIES: LabEntry[] = [
     slug: "die-cut",
     key: "dieCut",
     group: "site",
-    ordinal: "20",
+    ordinal: "22",
     added: "2026-09-19",
     accent: "#c2410c",
     sources: ["components/lab/DieCutDemo.tsx", "components/ui/Sticker.tsx"],
@@ -399,7 +431,7 @@ export const LAB_ENTRIES: LabEntry[] = [
     slug: "sticker-wall",
     key: "stickerWall",
     group: "site",
-    ordinal: "21",
+    ordinal: "23",
     added: "2026-09-19",
     accent: "#b4532a",
     sources: ["components/lab/StickerWallDemo.tsx", "components/about/StickerWall.tsx"],
@@ -409,7 +441,7 @@ export const LAB_ENTRIES: LabEntry[] = [
     slug: "peel",
     key: "peel",
     group: "site",
-    ordinal: "22",
+    ordinal: "24",
     added: "2026-09-19",
     accent: "#a05a3c",
     sources: [
@@ -423,7 +455,7 @@ export const LAB_ENTRIES: LabEntry[] = [
     slug: "scatter",
     key: "scatter",
     group: "site",
-    ordinal: "23",
+    ordinal: "25",
     added: "2026-09-19",
     accent: "#475569",
     sources: [
@@ -437,7 +469,7 @@ export const LAB_ENTRIES: LabEntry[] = [
     slug: "dot-name",
     key: "dotName",
     group: "site",
-    ordinal: "24",
+    ordinal: "26",
     added: "2026-09-19",
     accent: "#5a6478",
     sources: [
@@ -457,7 +489,7 @@ export const LAB_ENTRIES: LabEntry[] = [
     slug: "approach",
     key: "approach",
     group: "site",
-    ordinal: "25",
+    ordinal: "27",
     added: "2026-08-28",
     accent: "#3f5a3a",
     sources: [
@@ -474,7 +506,7 @@ export const LAB_ENTRIES: LabEntry[] = [
     slug: "segmented",
     key: "segmented",
     group: "site",
-    ordinal: "26",
+    ordinal: "28",
     added: "2026-09-19",
     accent: "#2f6f8f",
     sources: ["components/lab/SegmentedDemo.tsx", "components/ui/SegmentedFilter.tsx"],
@@ -485,7 +517,7 @@ export const LAB_ENTRIES: LabEntry[] = [
     slug: "reshuffle",
     key: "reshuffle",
     group: "site",
-    ordinal: "27",
+    ordinal: "29",
     added: "2026-09-19",
     accent: "#3a7a8a",
     sources: [
@@ -500,7 +532,7 @@ export const LAB_ENTRIES: LabEntry[] = [
     slug: "statue",
     key: "statue",
     group: "site",
-    ordinal: "28",
+    ordinal: "30",
     added: "2026-09-19",
     accent: "#8a6a2e",
     sources: [
@@ -516,7 +548,7 @@ export const LAB_ENTRIES: LabEntry[] = [
     slug: "changelog",
     key: "changelog",
     group: "site",
-    ordinal: "29",
+    ordinal: "31",
     added: "2026-07-31",
     accent: "#4b6b8a",
     sources: ["components/about/Changelog.tsx"],
@@ -526,7 +558,7 @@ export const LAB_ENTRIES: LabEntry[] = [
     slug: "screening",
     key: "screening",
     group: "site",
-    ordinal: "30",
+    ordinal: "32",
     added: "2026-09-16",
     accent: "#b8552e",
     sources: ["components/films/FilmStills.tsx", "lib/client/scrollLock.ts", "lib/films.ts"],
@@ -539,7 +571,7 @@ export const LAB_ENTRIES: LabEntry[] = [
     slug: "lights",
     key: "lights",
     group: "shell",
-    ordinal: "31",
+    ordinal: "33",
     added: "2026-09-19",
     accent: "#6d5d4b",
     sources: [
@@ -554,7 +586,7 @@ export const LAB_ENTRIES: LabEntry[] = [
     slug: "reading-chip",
     key: "readingChip",
     group: "shell",
-    ordinal: "32",
+    ordinal: "34",
     added: "2026-09-19",
     accent: "#7d6b55",
     sources: ["components/lab/ReadingChipDemo.tsx", "components/fx/ProgressHud.tsx"],
@@ -564,7 +596,7 @@ export const LAB_ENTRIES: LabEntry[] = [
     slug: "radial-fan",
     key: "radialFan",
     group: "shell",
-    ordinal: "33",
+    ordinal: "35",
     added: "2026-09-19",
     accent: "#8a6d4e",
     sources: ["components/lab/RadialFanDemo.tsx", "components/fx/RadialFab.tsx"],
@@ -574,7 +606,7 @@ export const LAB_ENTRIES: LabEntry[] = [
     slug: "overture",
     key: "overture",
     group: "shell",
-    ordinal: "34",
+    ordinal: "36",
     added: "2026-09-19",
     accent: "#5e5246",
     sources: [
@@ -588,7 +620,7 @@ export const LAB_ENTRIES: LabEntry[] = [
     slug: "door",
     key: "door",
     group: "shell",
-    ordinal: "35",
+    ordinal: "37",
     added: "2026-09-19",
     accent: "#4b5a7a",
     sources: [
@@ -602,7 +634,7 @@ export const LAB_ENTRIES: LabEntry[] = [
     slug: "veil",
     key: "veil",
     group: "shell",
-    ordinal: "36",
+    ordinal: "38",
     added: "2026-09-19",
     accent: "#6f7a86",
     sources: [
@@ -616,7 +648,7 @@ export const LAB_ENTRIES: LabEntry[] = [
     slug: "island",
     key: "island",
     group: "shell",
-    ordinal: "37",
+    ordinal: "39",
     added: "2026-09-19",
     accent: "#585f6b",
     sources: ["components/lab/IslandDemo.tsx", "components/layout/Header.tsx"],
@@ -629,12 +661,6 @@ export const newestLabEntry = (): LabEntry =>
 
 export const labEntry = (slug: string): LabEntry | undefined =>
   LAB_ENTRIES.find((entry) => entry.slug === slug);
-
-/** The studies either side of one, in the index's order — none past an end. */
-export function labNeighbours(slug: LabSlug): { prev?: LabEntry; next?: LabEntry } {
-  const at = LAB_ENTRIES.findIndex((entry) => entry.slug === slug);
-  return { prev: LAB_ENTRIES[at - 1], next: LAB_ENTRIES[at + 1] };
-}
 
 /** Where a source file of the site can be read: the repository, on `main`. */
 export const sourceUrl = (path: string): string => `${site.repo}/blob/main/src/${path}`;

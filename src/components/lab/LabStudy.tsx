@@ -70,11 +70,15 @@ const LensSliderDemo = dynamic(() => import("./LensSliderDemo").then((m) => m.Le
 // before its chunk lands, and the wall paints over.
 const NeonSignDemo = dynamic(() => import("./NeonSignDemo").then((m) => m.NeonSignDemo));
 const HelloDemo = dynamic(() => import("./HelloDemo").then((m) => m.HelloDemo));
-const PullToRefreshDemo = dynamic(() =>
-  import("./PullToRefreshDemo").then((m) => m.PullToRefreshDemo),
-);
 const PhotoParallaxDemo = dynamic(() =>
   import("./PhotoParallaxDemo").then((m) => m.PhotoParallaxDemo),
+);
+const GlasshouseOnVinylDemo = dynamic(() =>
+  import("./GlasshouseOnVinylDemo").then((m) => m.GlasshouseOnVinylDemo),
+);
+const NestDemo = dynamic(() => import("./NestDemo").then((m) => m.NestDemo));
+const PullToRefreshDemo = dynamic(() =>
+  import("./PullToRefreshDemo").then((m) => m.PullToRefreshDemo),
 );
 const MagazineDemo = dynamic(() => import("./MagazineDemo").then((m) => m.MagazineDemo));
 
@@ -167,6 +171,10 @@ export function LabStudy({ slug, accent, text, entries, cards, wall, standIn, fi
           benchDepth={file("benchDepth")}
         />
       );
+    case "glasshouse-on-vinyl":
+      return <GlasshouseOnVinylDemo text={text} poster={file("poster")} score={file("score")} />;
+    case "nest":
+      return <NestDemo text={text} poster={file("poster")} />;
     case "pull-to-refresh":
       return <PullToRefreshDemo accent={accent} text={text} files={need(files, "files")} />;
     case "magazine":

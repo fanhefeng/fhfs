@@ -99,7 +99,8 @@ export function ReadingChip({ className }: { className?: string } = {}) {
       <span aria-hidden className="relative block h-0.5 w-9 overflow-hidden rounded-full bg-fg/15">
         <span
           ref={fillRef}
-          className="absolute inset-0 origin-left scale-x-0 rounded-full bg-accent will-change-transform"
+          style={{ transform: "scaleX(0)" }}
+          className="absolute inset-0 origin-left rounded-full bg-accent will-change-transform"
         />
       </span>
       <span

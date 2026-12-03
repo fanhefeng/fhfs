@@ -10,7 +10,7 @@ import {
   getSitemapEditions,
   type PublishedEdition,
 } from "@/lib/server/content";
-import { LAB_ENTRIES } from "@/components/lab/entries";
+import { labDirectory } from "@/components/lab/directory";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = [];
@@ -56,8 +56,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // The lab's studies live one level below /lab and are not in the nav table.
   // Iterated rather than listed so a new entry in entries.ts shows up here
   // without anyone remembering this file.
-  for (const entry of LAB_ENTRIES) {
-    const path = `/lab/${entry.slug}`;
+  const labPaths = labDirectory.map((entry) => `/lab/${entry.slug}`);
+  for (const path of labPaths) {
     for (const locale of routing.locales) {
       entries.push({
         url: `${site.url}/${locale}${path}`,

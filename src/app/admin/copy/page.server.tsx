@@ -4,14 +4,15 @@ import { copyBlocks } from "@/db/schema";
 import { requireAdminPage } from "@/lib/server/auth/session";
 import { COPY_GROUPS } from "@/lib/copy";
 import { copyCatalogues } from "@/lib/server/copyCatalogue";
-import { labEntry } from "@/components/lab/entries";
+import { labDirectory } from "@/components/lab/directory";
 
 export async function loadPageData(input: PageProps<"/admin/copy">) {
   const { searchParams } = input;
   await requireAdminPage();
   const { ns, study: slug, scope } = await searchParams;
   const group = COPY_GROUPS.find((candidate) => candidate.id === ns);
-  const study = ns === "lab" && typeof slug === "string" ? labEntry(slug) : undefined;
+  const entry = ns === "lab" ? labDirectory.find((item) => item.slug === slug) : undefined;
+  const study = entry && { slug: entry.slug, key: entry.key };
   const labIndex = ns === "lab" && !study && scope === "index";
   const [{ zh, en }, rows] = await Promise.all([
     copyCatalogues(),

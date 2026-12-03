@@ -2,13 +2,9 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vite-plus/test";
-import {
-  LAB_ENTRIES,
-  LAB_GROUPS,
-  labNeighbours,
-  newestLabEntry,
-  sourceUrl,
-} from "@/components/lab/entries";
+import { directoryNeighbours, labDirectory } from "@/components/lab/directory";
+import { getLabPreview } from "@/components/lab/labPreviewAsset";
+import { LAB_ENTRIES, LAB_GROUPS, newestLabEntry, sourceUrl } from "@/components/lab/entries";
 
 /**
  * The lab's table of contents against what is actually there: a study that
@@ -34,9 +30,16 @@ describe("LAB_ENTRIES", () => {
     expect(new Set(LAB_ENTRIES.map((e) => e.key)).size).toBe(LAB_ENTRIES.length);
   });
 
-  // The index prints one shelf after another; a study filed out of place
-  // would show up under the wrong heading with an ordinal from elsewhere.
-  it("keep each shelf in one run, in the order the index prints them", () => {
+  it("give every study a preview in both locales", () => {
+    for (const entry of LAB_ENTRIES) {
+      expect(getLabPreview(entry.slug, "zh"), entry.slug).toBeDefined();
+      expect(getLabPreview(entry.slug, "en"), entry.slug).toBeDefined();
+    }
+    expect(getLabPreview("magazine", "en")).not.toBe(getLabPreview("magazine", "zh"));
+    expect(getLabPreview("grove", "en")).toBe(getLabPreview("grove", "zh"));
+  });
+
+  it("keep each admin group in catalogue order", () => {
     const groups = LAB_ENTRIES.map((e) => e.group);
     const runs = groups.filter((group, i) => group !== groups[i - 1]);
     expect(runs).toEqual([...LAB_GROUPS]);
@@ -59,16 +62,14 @@ describe("LAB_ENTRIES", () => {
     expect(newestLabEntry()).toBe(LAB_ENTRIES.findLast((e) => e.added === latest));
   });
 
-  it("hand a study its neighbours in index order, none past either end", () => {
-    const first = LAB_ENTRIES[0]!;
-    const last = LAB_ENTRIES[LAB_ENTRIES.length - 1]!;
-    expect(labNeighbours(first.slug)).toEqual({ prev: undefined, next: LAB_ENTRIES[1] });
-    expect(labNeighbours(last.slug)).toEqual({
-      prev: LAB_ENTRIES[LAB_ENTRIES.length - 2],
-      next: undefined,
-    });
-    const middle = LAB_ENTRIES[10]!;
-    expect(labNeighbours(middle.slug)).toEqual({ prev: LAB_ENTRIES[9], next: LAB_ENTRIES[11] });
+  it("connects neighbours in the public directory across all study implementations", () => {
+    for (const [i, work] of labDirectory.entries()) {
+      expect(directoryNeighbours(work.slug)).toEqual({
+        previous: labDirectory[i - 1],
+        next: labDirectory[i + 1],
+      });
+    }
+    expect(directoryNeighbours("missing-study")).toEqual({});
   });
 
   it("have a title and a lede for every shelf in both catalogues", () => {

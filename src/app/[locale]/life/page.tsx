@@ -33,6 +33,7 @@ export default function LifePage({
   data: Awaited<ReturnType<typeof import("./page.server").loadPageData>>;
 }) {
   const { locale, rooms, moments, secrets, idols, films } = data;
+  const hasSecretsRoom = rooms.some((room) => room.href.replace(/\/$/, "") === "/secrets");
   const t = useTranslations("life");
   const tNav = useTranslations("nav");
   const tTracks = useTranslations("tracks");
@@ -86,9 +87,7 @@ export default function LifePage({
         <p className="mt-4 max-w-[46ch] text-body text-fg-secondary">{t("subtitle")}</p>
       </Reveal>
 
-      {rooms.length === 0 ? (
-        secrets.length === 0 && <p className="text-body text-fg-secondary">{t("none")}</p>
-      ) : (
+      {rooms.length > 0 && (
         <Reveal as="ol" role="list" stagger={0.06} className="border-t border-line">
           {rooms.map((room, i) => {
             const meta = furniture[room.href];
@@ -168,8 +167,18 @@ export default function LifePage({
         </Reveal>
       )}
 
+      {!hasSecretsRoom && (
+        <h2 className={rooms.length > 0 ? "mt-14" : undefined}>
+          <Link
+            href="/secrets"
+            className="inline-flex min-h-11 items-center text-heading text-fg underline decoration-line underline-offset-4 transition-colors hover:text-accent focus-visible:text-accent"
+          >
+            {t("items.secrets.title")}
+          </Link>
+        </h2>
+      )}
       {secrets.length > 0 && (
-        <div className={rooms.length > 0 ? "mt-14" : undefined}>
+        <div className={hasSecretsRoom ? "mt-14" : "mt-4"}>
           <SecretIndex items={secrets} yearAria={(year) => tSecrets("yearAria", { year })} />
         </div>
       )}

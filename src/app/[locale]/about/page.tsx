@@ -94,6 +94,13 @@ export default function AboutPage({
         )}
 
         <Colophon className="mt-24" />
+        <a
+          href="/icons/"
+          data-no-transition
+          className="inline-flex min-h-11 items-center text-caption text-fg-secondary underline decoration-line underline-offset-4 transition-colors hover:text-accent focus-visible:text-accent"
+        >
+          {t("iconCatalogue")}
+        </a>
       </div>
     </main>
   );

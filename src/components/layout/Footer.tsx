@@ -178,6 +178,9 @@ export function Footer({ items }: { items: NavLink[] }) {
             © {year} {site.author}
             <span className="hidden sm:inline"> · {t("rights")}</span>
           </span>
+          <a href="/admin" data-no-transition className={row}>
+            {t("siteAdmin")}
+          </a>
           <span className="ml-auto flex items-center gap-x-4">
             <span
               title={t("localTimeAria")}

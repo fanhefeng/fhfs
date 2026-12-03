@@ -116,7 +116,8 @@
     "careerTitle": "Career",
     "careerAria": "The cities I have worked in, oldest first",
     "moreTitle": "More",
-    "colophon": "Written in Shanghai · local time {time}"
+    "colophon": "Written in Shanghai · local time {time}",
+    "iconCatalogue": "Site icon catalogue"
   },
   "intro": {
     "title": "3D introduction",
@@ -714,6 +715,144 @@
         "blueAria": "Sky blue",
         "nightAria": "Dark",
         "guideLabel": "Show guide"
+      },
+      "fold": {
+        "name": "Fold",
+        "summary": "A fold travels from your fingertip across a sphere of stitched cloth."
+      },
+      "shatter": {
+        "name": "Shatter",
+        "summary": "Snap the tail of a glass drop and scrub back through the fracture."
+      },
+      "melt": {
+        "name": "Melt",
+        "summary": "Six moments in the life of an ice cube, washed in pencil and watercolour."
+      },
+      "tangle": {
+        "name": "Tangle",
+        "summary": "Seven ink threads gather around a circling hand and loosen as you comb them."
+      },
+      "moss": {
+        "name": "Moss",
+        "summary": "Seed a patch of moss and watch a green front spread across the stone."
+      },
+      "orrery": {
+        "name": "Orrery",
+        "summary": "Turn a planet to drive the brass gears of a mechanical solar system."
+      },
+      "hollow": {
+        "name": "Hollow",
+        "summary": "Descend through a knothole, past grain, soil and mineral strata."
+      },
+      "tesseract": {
+        "name": "Tesseract",
+        "summary": "Turn a four-dimensional cube or follow its eight cells as a net folds shut."
+      },
+      "membrane": {
+        "name": "Membrane",
+        "summary": "Metal bodies press against a thin skin. Its colour shifts under strain."
+      },
+      "caustic": {
+        "name": "Caustic",
+        "summary": "Change the sculpture and trace the pools of refracted light it casts."
+      },
+      "rust": {
+        "name": "Rust",
+        "summary": "Run a steel block through years of weathering and dislodge the rust."
+      },
+      "feather": {
+        "name": "Feather",
+        "summary": "A feather rocks as it falls. A passing gesture becomes a gust."
+      },
+      "labyrinth": {
+        "name": "Labyrinth",
+        "summary": "Follow the winding path with a rake and leave settling grooves in the sand."
+      },
+      "tension": {
+        "name": "Tension",
+        "summary": "Pluck seven strings and tune their tension to change both pitch and motion."
+      },
+      "mirage": {
+        "name": "Mirage",
+        "summary": "Drive into a line-engraved desert. A shimmering pool stays just ahead."
+      },
+      "spore": {
+        "name": "Spore",
+        "summary": "Press a puffball and watch it breathe out a cloud of spores."
+      },
+      "kelp": {
+        "name": "Kelp",
+        "summary": "Sunlight filters through a kelp frond as its blades yield to a current."
+      },
+      "pendulum": {
+        "name": "Pendulum",
+        "summary": "Lift a faceted crystal and let go. Its spectrum moves across the wall."
+      },
+      "erosion": {
+        "name": "Erosion",
+        "summary": "A meteor erodes and fragments above a town printed in halftone ink."
+      },
+      "cocoon": {
+        "name": "Cocoon",
+        "summary": "Turn a cluster of silk cocoons and pass a light behind their fibres."
+      },
+      "bolt": {
+        "name": "Bolt",
+        "summary": "Advance the season as a lettuce bolts, flowers and releases its seeds."
+      },
+      "echo": {
+        "name": "Echo",
+        "summary": "Fly through the dark and sound a pulse to reveal the enclosing cave."
+      },
+      "magma": {
+        "name": "Magma",
+        "summary": "Heat a patch of black crust and expose incandescent seams beneath."
+      },
+      "chiffonVeil": {
+        "name": "Veil",
+        "summary": "Send air through a chiffon veil. Its folds gain opacity where they overlap."
+      },
+      "hive": {
+        "name": "Hive",
+        "summary": "Build a comb along its growing edge and move the light through wax and honey."
+      },
+      "glasshouseOnVinyl": {
+        "name": "Glasshouse on Vinyl",
+        "tagline": "Three.js · 38 seconds",
+        "summary": "The needle drops. Blue flowers, a pond and a glasshouse appear on the spinning record. A kingfisher flies from the awning to the roof ridge and back.",
+        "note": "The garden turns with the record. A widening sector reveals the flowers and windowpanes. A second camera mirrors the viewpoint across the surface of the pond so the reflection follows the rotating arches. The score was composed for this animation.",
+        "label": "A glasshouse on a vinyl record, with blue flowers, a pond and a kingfisher.",
+        "controls": "Playback controls",
+        "progress": "Playback position",
+        "play": "Play",
+        "pause": "Pause",
+        "replay": "Replay",
+        "sound": "Music",
+        "fullscreen": "Full screen",
+        "exitFullscreen": "Exit full screen",
+        "loading": "Loading the glasshouse…",
+        "fallback": "This browser cannot display the live scene. A still shows the garden in full.",
+        "saveData": "Data Saver is on. A still shows the garden in full.",
+        "audioError": "The music could not be played.",
+        "credit": "Watch the original film by @Rainandust"
+      },
+      "nest": {
+        "name": "Nest",
+        "tagline": "Grass fibres · procedural growth",
+        "summary": "Green strands hang from a slender stem and weave downwards into a teardrop nest, leaving an opening at the front.",
+        "note": "The shell is woven from 4,400 grass blades of different lengths, with a separate binding around the entrance. Scrub slowly to see each new course cover the loose ends above it. Once the belly closes, the green grass takes on the colour of straw. Turn the nest and its soft shadow changes with it.",
+        "label": "A green grass nest weaves itself from top to bottom against a sand-coloured wall, its oval entrance facing forward.",
+        "play": "Resume",
+        "pause": "Pause",
+        "replay": "Replay",
+        "progress": "Weaving progress",
+        "fallback": "Still frame",
+        "controls": "Nest controls",
+        "run": "Run sketch",
+        "drag": "Drag to turn the nest. After focusing the picture, use the wheel or Up and Down to weave, and Left and Right to turn.",
+        "turnLeft": "Turn left",
+        "turnRight": "Turn right",
+        "credit": "Watch the original by @aqua_ne0n"
       }
     }
   },
@@ -891,7 +1030,8 @@
     "localTimeAria": "Local time in Shanghai",
     "stickerHint": "Peel me",
     "stickerAria": "Peel me: a peel-off sticker with an email underneath",
-    "stickerFallback": "No email address listed"
+    "stickerFallback": "No email address listed",
+    "siteAdmin": "Site admin"
   },
   "common": {
     "localeSwitch": "中文",

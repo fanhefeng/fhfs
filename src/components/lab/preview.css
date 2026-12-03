@@ -1,0 +1,84 @@
+.lab-thumbnail {
+  display: block;
+  width: clamp(4.25rem, 13vw, 7rem);
+  aspect-ratio: 3 / 2;
+  align-self: center;
+  overflow: hidden;
+  border-radius: var(--r-chip);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.lab-thumbnail img,
+.lab-preview-plate {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.lab-preview-window {
+  display: none;
+}
+
+@media (min-width: 58rem) and (hover: hover) and (pointer: fine) {
+  .lab-thumbnail {
+    display: none;
+  }
+  .lab-preview-window {
+    display: block;
+    position: fixed;
+    inset: 0 auto auto 0;
+    z-index: 12;
+    pointer-events: none;
+    width: clamp(11rem, min(21vw, 44vh), 18rem);
+    aspect-ratio: 3 / 2;
+    visibility: hidden;
+    transition:
+      transform var(--follow-time, 0ms) cubic-bezier(0.18, 0.68, 0.24, 1),
+      visibility 0s linear 110ms;
+  }
+  .lab-preview-window[data-follow] {
+    --follow-time: 95ms;
+  }
+  .lab-preview-window[data-open] {
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  .lab-preview-surface {
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    background: var(--surface-raised);
+    box-shadow: var(--elev-lift);
+    overflow: hidden;
+    opacity: 0;
+    transform: scale(0.982);
+    transition:
+      opacity 100ms ease-out,
+      transform 110ms ease-out;
+  }
+  .lab-preview-window[data-open] .lab-preview-surface {
+    opacity: 1;
+    transform: scale(1);
+    transition-duration: 140ms;
+  }
+  .lab-preview-film,
+  .lab-preview-plate {
+    position: absolute;
+    inset: 0;
+  }
+}
+.lab-preview-window[data-anchored],
+.lab-preview-window[data-anchored] .lab-preview-surface {
+  transition: none;
+}
+.lab-preview-window[data-obstructed] {
+  visibility: hidden;
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab-preview-window,
+  .lab-preview-surface {
+    transition: none;
+  }
+}

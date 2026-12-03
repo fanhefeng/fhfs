@@ -3,7 +3,6 @@ import { site } from "@/config/site";
 const requestTime = () => new Date();
 import { AdminChrome } from "../AdminChrome";
 import { WorkForm, type WorkDraft } from "./WorkForm";
-import { Note } from "../ui/Note";
 import { cardClass, metaClass } from "../styles";
 
 export default function WorksPage({
@@ -29,12 +28,13 @@ export default function WorksPage({
     sort: 0,
   };
   return (
-    <AdminChrome title="作品集" section="/admin/works">
-      <Note>
-        /portfolio 已经 308 到
-        /software，前台没有页面读这张表——这里存的东西目前不会出现在站上。这一页也不在侧栏里了，只有这个地址进得来。
-      </Note>
-
+    <AdminChrome
+      title="备用作品库"
+      section="/admin/home"
+      sub
+      view={null}
+      blurb="这里保存作品草稿，内容仅在管理后台可见。"
+    >
       <div className="space-y-12">
         {rows.map((work) => (
           <section key={work.key} className={`${cardClass} p-5 sm:p-6`}>

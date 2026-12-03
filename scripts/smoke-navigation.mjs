@@ -84,6 +84,21 @@ try {
       await tabTo(page, trigger);
       await ring(trigger, true);
       assert.equal(await page.evaluate(() => document.documentElement.style.overflow), "");
+
+      phase = `${locale} ${touch ? "touch" : "mouse"} public page entrances`;
+      await press(page.locator('main a[href="/icons/"]'));
+      await expect(page).toHaveURL(new URL("/icons/", base).href);
+      await expect(page.locator("main h1")).toBeVisible();
+      await page.goBack();
+      await press(page.locator(`footer nav a[href="/${locale}/life"]`));
+      const journal = page
+        .locator(`main a[href="/${locale}/secrets"], main a[href="/${locale}/secrets/"]`)
+        .first();
+      await press(journal);
+      await expect(page).toHaveURL(new URL(`/${locale}/secrets`, base).href);
+      await expect(page.locator("main h1")).toBeVisible();
+      await press(page.locator('footer a[href="/admin"]'));
+      await expect(page).toHaveURL(/\/admin\/login(?:\?.*)?$/);
       await page.close();
     }
   }
