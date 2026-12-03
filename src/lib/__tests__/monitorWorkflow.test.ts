@@ -17,7 +17,10 @@ type Step = {
 };
 type Workflow = {
   name: string;
-  on: { workflow_run?: { workflows: string[]; types: string[]; branches: string[] } };
+  on: {
+    schedule?: { cron: string }[];
+    workflow_run?: { workflows: string[]; types: string[]; branches: string[] };
+  };
   jobs: Record<string, { if?: string; steps: Step[] }>;
 };
 const root = fileURLToPath(new URL("../../../", import.meta.url));
@@ -57,7 +60,7 @@ function harness() {
 describe("cloud monitor workflow execution", () => {
   it("audits completed upstream work during a gap in scheduled monitor runs", () => {
     expect(workflow("monitor.yml").on.workflow_run).toEqual({
-      workflows: ["private-backup.yml", "backup.yml", "e2e.yml"].map((name) => workflow(name).name),
+      workflows: ["private-backup.yml", "backup.yml"].map((name) => workflow(name).name),
       types: ["completed"],
       branches: ["main"],
     });
@@ -91,11 +94,18 @@ describe("cloud monitor workflow execution", () => {
     expect(native.run).toContain("Acquire::Retries=2");
   });
 
-  it("runs the real health command even when the Ubuntu mirror is unavailable", () => {
+  it("keeps scheduled backup creation but does not run separate archive checks", () => {
+    expect(workflow("private-backup.yml").on.schedule).toEqual([{ cron: "17 20 * * *" }]);
+    expect(workflow("e2e.yml").on.schedule).toBeUndefined();
+    expect(JSON.stringify(monitor.steps)).not.toMatch(/RESTIC_|BACKUP_AWS_|backup:private/);
     const fixture = harness();
-    const result = fixture.execute(step(monitor.steps, "Read encrypted repository freshness").run!);
+    const command = step(backup.steps, "Run backup operation and verify freshness").run!;
+    let result = fixture.execute(command, { OPERATION: "create", EVENT_NAME: "schedule" });
     expect(result.status, result.stderr).toBe(0);
-    expect(fixture.calls()).toContain("pnpm backup:private health");
+    expect(fixture.calls()).toBe("pnpm backup:private create\n");
+    result = fixture.execute(command, { OPERATION: "verify", EVENT_NAME: "workflow_dispatch" });
+    expect(result.status, result.stderr).toBe(0);
+    expect(fixture.calls()).toContain("pnpm backup:private verify\npnpm backup:private health");
   });
 
   it("does not access apt for the independent health operation", () => {
@@ -104,22 +114,6 @@ describe("cloud monitor workflow execution", () => {
       OPERATION: "health",
     });
     expect(result.status, result.stderr).toBe(0);
-  });
-
-  it("preserves a failed real health command and reports failure to the watchdog", () => {
-    const fixture = harness();
-    const health = step(monitor.steps, "Read encrypted repository freshness");
-    expect(health["continue-on-error"]).not.toBe(true);
-    const result = fixture.execute(health.run!, { HEALTH_EXIT: "17" });
-    expect(result.status).toBe(17);
-    const report = fixture.execute(step(monitor.steps, "Report to independent watchdog").run!, {
-      AUDIT_RESULT: "failure",
-      HEALTHCHECKS_PING_URL: "https://hc-ping.com/11111111-2222-3333-4444-555555555555",
-    });
-    expect(report.status, report.stderr).toBe(0);
-    expect(fixture.calls()).toContain(
-      "https://hc-ping.com/11111111-2222-3333-4444-555555555555/fail",
-    );
   });
 
   it.each(["success", "failure", "cancelled"])(
@@ -140,26 +134,17 @@ describe("cloud monitor workflow execution", () => {
 });
 
 describe("verified restic setup", () => {
-  it("requires a bounded installation before health in both workflows", () => {
-    for (const job of [monitor, backup]) {
-      const install = step(job.steps, "Install verified restic");
-      expect(install.run).toContain("bash scripts/install-restic.sh");
-      expect(install["timeout-minutes"]).toBe(3);
-      expect(install["continue-on-error"]).not.toBe(true);
-      expect(job.steps.indexOf(install)).toBeLessThan(
-        job.steps.indexOf(
-          step(
-            job.steps,
-            job === monitor
-              ? "Read encrypted repository freshness"
-              : "Run backup operation and verify freshness",
-          ),
-        ),
-      );
-      const cache = step(job.steps, "Cache verified restic archive");
-      expect(cache["continue-on-error"]).toBe(true);
-      expect(cache["timeout-minutes"]).toBe(1);
-    }
+  it("requires a bounded installation before archive operations", () => {
+    const install = step(backup.steps, "Install verified restic");
+    expect(install.run).toContain("bash scripts/install-restic.sh");
+    expect(install["timeout-minutes"]).toBe(3);
+    expect(install["continue-on-error"]).not.toBe(true);
+    expect(backup.steps.indexOf(install)).toBeLessThan(
+      backup.steps.indexOf(step(backup.steps, "Run backup operation and verify freshness")),
+    );
+    const cache = step(backup.steps, "Cache verified restic archive");
+    expect(cache["continue-on-error"]).toBe(true);
+    expect(cache["timeout-minutes"]).toBe(1);
   });
 
   it.each([false, true])(

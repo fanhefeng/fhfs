@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from "vite-plus/test";
-import { checkPublicSite, PUBLIC_PROBES, reportUptime, validUptimePing } from "../uptime";
+import {
+  checkPublicSite,
+  PUBLIC_PROBES,
+  reportUptime,
+  SCHEDULED_MEDIA_PROBES,
+  validUptimePing,
+} from "../uptime";
 
 const ping = "https://hc-ping.com/00000000-0000-0000-0000-000000000000";
 function healthy(input: RequestInfo | URL): Response {
@@ -27,6 +33,23 @@ const fakeFetch = (handler = healthy) =>
   vi.fn(async (input: RequestInfo | URL) => handler(input)) as unknown as typeof fetch;
 
 describe("public uptime", () => {
+  it("limits scheduled checks to two static 64-byte media probes", async () => {
+    const fetcher = fakeFetch();
+    const results = await checkPublicSite(fetcher, SCHEDULED_MEDIA_PROBES);
+    expect(results.map((result) => result.label)).toEqual(["media image", "media audio"]);
+    expect(vi.mocked(fetcher).mock.calls).toHaveLength(2);
+    for (const [url, init] of vi.mocked(fetcher).mock.calls) {
+      expect(new URL(String(url)).hostname).toBe("fhfs-media.fhfs.workers.dev");
+      expect(new URL(String(url)).pathname).not.toContain("/uploads/");
+      expect(new Headers(init?.headers).get("range")).toBe("bytes=0-63");
+    }
+    const reporter = fakeFetch(() => new Response("OK"));
+    expect(await reportUptime(ping, results, reporter, SCHEDULED_MEDIA_PROBES)).toBe(true);
+    expect(
+      await reportUptime(ping, results.slice().reverse(), reporter, SCHEDULED_MEDIA_PROBES),
+    ).toBe(false);
+    expect(await reportUptime(ping, results, reporter)).toBe(false);
+  });
   it("distinguishes a deadline, a connection failure and malformed content without private details", async () => {
     const connection = await checkPublicSite(
       fakeFetch(() => {

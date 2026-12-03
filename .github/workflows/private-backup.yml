@@ -1,12 +1,9 @@
 name: private backup
-run-name: private backup / ${{ inputs.operation || (github.event.schedule == '17 20 * * *' && 'create') || (github.event.schedule == '47 21 1 */3 *' && 'verify') || (github.event.schedule == '53 22 7 * *' && 'restore-database') || 'health' }}
+run-name: private backup / ${{ inputs.operation || 'create' }}
 
 on:
   schedule:
     - cron: "17 20 * * *" # Daily, 04:17 Asia/Shanghai.
-    - cron: "37 2,5,8,11,14,17,20,23 * * *" # Read-only health every three hours.
-    - cron: "47 21 1 */3 *" # Quarterly restore and byte verification.
-    - cron: "53 22 7 * *" # Monthly SQL restore drill, day 8 at 06:53 Asia/Shanghai.
   workflow_dispatch:
     inputs:
       operation:
@@ -22,7 +19,7 @@ concurrency:
 
 jobs:
   backup:
-    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && (github.event_name == 'workflow_dispatch' || (vars.PRIVATE_BACKUP_ENABLED == 'true' && (github.event.schedule != '53 22 7 * *' || vars.PRIVATE_RESTORE_ENABLED == 'true')))
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && (github.event_name == 'workflow_dispatch' || vars.PRIVATE_BACKUP_ENABLED == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
@@ -30,13 +27,10 @@ jobs:
         id: operation
         env:
           REQUESTED: ${{ inputs.operation }}
-          SCHEDULE: ${{ github.event.schedule }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
-          operation=health
-          if [ "$SCHEDULE" = '17 20 * * *' ]; then operation=create; fi
-          if [ "$SCHEDULE" = '47 21 1 */3 *' ]; then operation=verify; fi
-          if [ "$SCHEDULE" = '53 22 7 * *' ]; then operation=restore-database; fi
-          if [ -n "$REQUESTED" ]; then operation="$REQUESTED"; fi
+          operation="$REQUESTED"
+          if [ "$EVENT_NAME" = schedule ]; then operation=create; fi
           case "$operation" in create|health|verify|verify-database|restore-database|alert-test) ;; *) exit 1 ;; esac
           echo "value=$operation" >> "$GITHUB_OUTPUT"
       - name: Controlled alert drill
@@ -85,6 +79,7 @@ jobs:
             sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 install -y postgresql-client-18
             echo /usr/lib/postgresql/18/bin >> "$GITHUB_PATH"
           fi
+      # Keep the step name stable so the GitHub-only audit can read prior successful backups.
       - name: Run backup operation and verify freshness
         if: steps.operation.outputs.value != 'restore-database'
         env:
@@ -95,10 +90,13 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_AWS_SECRET_ACCESS_KEY }}
           AWS_DEFAULT_REGION: ${{ vars.BACKUP_AWS_REGION }}
           OPERATION: ${{ steps.operation.outputs.value }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           pnpm backup:private "$OPERATION"
-          if [ "$OPERATION" = create ]; then pnpm backup:private verify-database; fi
-          if [ "$OPERATION" != health ]; then pnpm backup:private health; fi
+          if [ "$EVENT_NAME" = workflow_dispatch ]; then
+            if [ "$OPERATION" = create ]; then pnpm backup:private verify-database; fi
+            if [ "$OPERATION" != health ]; then pnpm backup:private health; fi
+          fi
       - name: Restore into the guarded disposable database
         if: steps.operation.outputs.value == 'restore-database'
         env:

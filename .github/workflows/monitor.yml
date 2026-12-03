@@ -4,7 +4,7 @@ on:
   schedule:
     - cron: "11 1,4,7,10,13,16,19,22 * * *" # Every three hours, off the busy hour boundary.
   workflow_run:
-    workflows: [private backup, backup, native admin flows]
+    workflows: [private backup, backup]
     types: [completed]
     branches: [main]
   workflow_dispatch:
@@ -42,8 +42,7 @@ jobs:
           version: 11.20.0
           cache: true
           run_install: false
-      - name: Install audit and archive dependencies
-        id: dependencies
+      - name: Install audit dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
         timeout-minutes: 3
       - name: Audit workflow state and actual execution
@@ -51,38 +50,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           MONITOR_FLAGS: >-
-            {"PUBLIC_BACKUP_ENABLED":${{ toJSON(vars.PUBLIC_BACKUP_ENABLED) }},"PRIVATE_BACKUP_ENABLED":${{ toJSON(vars.PRIVATE_BACKUP_ENABLED) }},"PRIVATE_RESTORE_ENABLED":${{ toJSON(vars.PRIVATE_RESTORE_ENABLED) }},"E2E_ENABLED":${{ toJSON(vars.E2E_ENABLED) }}}
+            {"PUBLIC_BACKUP_ENABLED":${{ toJSON(vars.PUBLIC_BACKUP_ENABLED) }},"PRIVATE_BACKUP_ENABLED":${{ toJSON(vars.PRIVATE_BACKUP_ENABLED) }}}
           AUDIT_REPOSITORY: ${{ github.repository }}
           AUDIT_BRANCH: ${{ github.event.repository.default_branch }}
         run: pnpm exec tsx scripts/monitor.mts audit "$AUDIT_REPOSITORY" "$AUDIT_BRANCH"
-      # Archive freshness is independent of the workflow audit's result, but
-      # still needs trusted source and dependencies. Cancelled work does not proceed.
-      # Cache is optional: a cache outage falls back to the bounded official download.
-      - name: Cache verified restic archive
-        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        timeout-minutes: 1
-        continue-on-error: true
-        env:
-          SEGMENT_DOWNLOAD_TIMEOUT_MINS: 1
-        with:
-          path: ${{ runner.temp }}/fhfs-restic-download
-          key: restic-linux-amd64-${{ hashFiles('scripts/install-restic.sh') }}
-      - name: Install verified restic
-        id: restic
-        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
-        timeout-minutes: 3
-        run: bash scripts/install-restic.sh "$RUNNER_TEMP/fhfs-restic-download" "$RUNNER_TEMP/fhfs-restic-bin"
-      - name: Read encrypted repository freshness
-        if: ${{ !cancelled() && steps.restic.outcome == 'success' }}
-        timeout-minutes: 3
-        env:
-          RESTIC_REPOSITORY: ${{ secrets.RESTIC_REPOSITORY }}
-          RESTIC_PASSWORD: ${{ secrets.RESTIC_PASSWORD }}
-          AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_AWS_SECRET_ACCESS_KEY }}
-          AWS_DEFAULT_REGION: ${{ vars.BACKUP_AWS_REGION }}
-        run: pnpm backup:private health
       - name: Report to independent watchdog
         if: always()
         env:
