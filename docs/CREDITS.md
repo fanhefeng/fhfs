@@ -15,7 +15,7 @@
 
 ## 实验室作品的 Codevember 来源
 
-其中 26 件实验的题目、交互概念和观察参考来自 Frida Wiig（aquaNeon）的 Codevember 2026。各页链接到相应原作与参考源码。本站的互动场景在本地独立实现，目录与静态回退图从本站场景渲染。织巢沿用实验室现有的程序草条几何。[原作目录](https://codevember.vercel.app/) · [参考提交](https://github.com/aquaNeon/codevember-2026/tree/97836874fff048b2c3718f2b90f397f1c1044310)
+26 件交互作品运行 aquaNeon（Frida Wiig）的 Codevember 2026 源码。按原作目录保留模型、着色器、物理与交互，接入本站中英文页面、播放控制和轻量回退。作品目录封面使用作者提供的缩略图。源代码与随附作品素材采用 MIT，Instrument Serif 字体采用 SIL OFL 1.1。原版在本站构建并自托管。[原作](https://codevember.vercel.app/) · [对应源码版本](https://github.com/aquaNeon/codevember-2026/tree/8053c6dc7ddcad41e27f8977365d00bad4141758) · [MIT 许可](../vendor/codevember/LICENSE) · [字体许可](../vendor/codevember/public/fonts/OFL.txt)
 
 ## 温室唱片
 
@@ -23,8 +23,7 @@
 
 ## 实验室目录预览
 
-目录中的缩略图均裁自本站实验。Grove 取自 `public/grove/moss-plate.webp`，Nest 取自
-`public/lab/nest/still.webp`，滚动视频取自帧序列第 0046 帧。Magazine、Melting Text、
+除上述 26 件原作外，目录中的缩略图裁自本站实验。Grove 取自 `public/grove/moss-plate.webp`，滚动视频取自帧序列第 0046 帧。Magazine、Melting Text、
 Liquid Metal、Dissolve 与 Lens Slider 分别使用中英文作品画面。其他实验的新增封面也截自实际运行的本地演示，带翻译内容的画面按语言取用。目录的指针跟随与纵向换图参考 [Codevember](https://codevember.vercel.app/) 的作品索引。
 
 Dissolve 的森林照片由 Łukasz Szmigiel 拍摄，Lens Slider 的河谷照片为 Steve Carter 的

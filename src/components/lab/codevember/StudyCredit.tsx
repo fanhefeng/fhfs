@@ -15,7 +15,13 @@ export function StudyCredit({ day }: { day: string }) {
         className="inline-flex min-h-11 items-center underline decoration-line underline-offset-4 hover:text-accent"
         href={`https://github.com/aquaNeon/codevember-2026/tree/${sourceCommit}/${day}`}
       >
-        {zh ? "参考源码" : "Reference source"}
+        {zh ? "原作源码" : "Source code"}
+      </a>
+      <a
+        className="inline-flex min-h-11 items-center underline decoration-line underline-offset-4 hover:text-accent"
+        href="/lab-scenes/Codevember-LICENSE.txt"
+      >
+        {zh ? "MIT 许可" : "MIT license"}
       </a>
     </p>
   );

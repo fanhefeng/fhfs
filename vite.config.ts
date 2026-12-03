@@ -86,12 +86,20 @@ export default defineConfig({
       "jsx-a11y/no-noninteractive-tabindex": "off",
       "jsx-a11y/no-autofocus": "off",
     },
-    ignorePatterns: ["dist", ".void", ".tanstack", "src/routeTree.gen.ts", "public"],
+    ignorePatterns: [
+      "vendor/codevember",
+      "dist",
+      ".void",
+      ".tanstack",
+      "src/routeTree.gen.ts",
+      "public",
+    ],
   },
   fmt: {
     printWidth: 100,
     sortPackageJson: false,
     ignorePatterns: [
+      "vendor/codevember",
       "dist",
       ".void",
       ".tanstack",

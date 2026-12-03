@@ -32,7 +32,13 @@ const security = createMiddleware().server(async ({ request, pathname, next }) =
   // Let Start reconcile headers without replacing its redirect/stream metadata.
   setResponseHeaders(
     new Headers({
-      "content-security-policy": contentSecurityPolicy({ dev: import.meta.env.DEV }),
+      "content-security-policy": contentSecurityPolicy({
+        dev: import.meta.env.DEV,
+        // Client-side navigation keeps the policy of the initial document.
+        sceneOrigin: /^\/(?:zh|en)(?:\/|$)/.test(pathname)
+          ? new URL(request.url).origin
+          : undefined,
+      }),
       "x-content-type-options": "nosniff",
       "x-frame-options": "DENY",
       "referrer-policy": "strict-origin-when-cross-origin",

@@ -2,6 +2,9 @@
 
 import dynamic from "@/components/ui/lazy";
 import type { LabSlug } from "./entries";
+import { OriginalScene } from "./codevember/OriginalScene";
+import { plateCover } from "./codevember/cover";
+import { useTranslations } from "use-intl";
 import { LENS_SLIDES } from "./lensSlides";
 import type { StillItem } from "@/components/films/FilmStills";
 import type { FilmRatio } from "@/lib/films";
@@ -157,6 +160,7 @@ export function LabStudy({ slug, accent, text, entries, cards, wall, standIn, fi
     return value;
   };
   const file = (name: string): string => need(files?.[name], `files.${name}`);
+  const t = useTranslations("lab");
   switch (slug) {
     case "photo-parallax":
       return (
@@ -174,7 +178,16 @@ export function LabStudy({ slug, accent, text, entries, cards, wall, standIn, fi
     case "glasshouse-on-vinyl":
       return <GlasshouseOnVinylDemo text={text} poster={file("poster")} score={file("score")} />;
     case "nest":
-      return <NestDemo text={text} poster={file("poster")} />;
+      return (
+        <OriginalScene
+          day="024"
+          title={t("items.nest.name")}
+          poster={plateCover("024")}
+          description={t("items.nest.summary")}
+        >
+          <NestDemo text={text} poster={file("poster")} allowDataSaver />
+        </OriginalScene>
+      );
     case "pull-to-refresh":
       return <PullToRefreshDemo accent={accent} text={text} files={need(files, "files")} />;
     case "magazine":

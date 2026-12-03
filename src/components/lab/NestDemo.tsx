@@ -14,7 +14,15 @@ import type { mountNestScene } from "./nestScene";
 const DURATION = 10.5;
 const TURN_STEP = Math.PI / 8;
 
-export function NestDemo({ text, poster }: { text: Record<string, string>; poster: string }) {
+export function NestDemo({
+  text,
+  poster,
+  allowDataSaver = false,
+}: {
+  text: Record<string, string>;
+  poster: string;
+  allowDataSaver?: boolean;
+}) {
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const range = useRef<HTMLInputElement>(null);
@@ -85,7 +93,7 @@ export function NestDemo({ text, poster }: { text: Record<string, string>; poste
     async function load() {
       if (closed || requested) return;
       requested = true;
-      if ((!attempt && prefersSaveData()) || !hasWebGL()) {
+      if ((!attempt && !allowDataSaver && prefersSaveData()) || !hasWebGL()) {
         fallback();
         return;
       }
@@ -136,7 +144,7 @@ export function NestDemo({ text, poster }: { text: Record<string, string>; poste
       scene.current?.dispose();
       scene.current = null;
     };
-  }, [attempt, showTime, seek]);
+  }, [attempt, showTime, seek, allowDataSaver]);
 
   function togglePlayback() {
     const clock = playback.current;

@@ -5,6 +5,8 @@ import { directoryOrdinal } from "../directory";
 import type { Plate } from "./catalog";
 import { PlateNumber } from "./PlateNumber";
 import { Player } from "./Player";
+import { OriginalScene } from "./OriginalScene";
+import { plateCover } from "./cover";
 import { StudyCredit } from "./StudyCredit";
 import "./collection.css";
 
@@ -27,7 +29,15 @@ export function SketchPage({ plate }: { plate: Plate }) {
         </div>
         <p>{description}</p>
       </header>
-      <Player key={plate.day} plate={plate} title={title} description={description} />
+      <OriginalScene
+        key={plate.day}
+        day={plate.day}
+        title={title}
+        poster={plateCover(plate.day)}
+        description={description}
+      >
+        <Player plate={plate} title={title} description={description} allowDataSaver />
+      </OriginalScene>
       <footer className="cv-notes">
         <StudyCredit day={plate.day} />
         <LabNeighbours slug={plate.slug} />

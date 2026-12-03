@@ -13,10 +13,12 @@ export function Player({
   plate,
   title,
   description,
+  allowDataSaver = false,
 }: {
   plate: Plate;
   title: string;
   description: string;
+  allowDataSaver?: boolean;
 }) {
   const locale = useLocale(),
     zh = locale !== "en";
@@ -63,7 +65,7 @@ export function Player({
     }
     async function mount() {
       if (!canvas || !box) return;
-      if (prefersSaveData() && !attempt) {
+      if (prefersSaveData() && !allowDataSaver && !attempt) {
         setState("still");
         return;
       }
@@ -286,7 +288,7 @@ export function Player({
       observer.disconnect();
       stop();
     };
-  }, [plate.day, locale, attempt]);
+  }, [plate.day, locale, attempt, allowDataSaver]);
 
   return (
     <figure className="cv-player">

@@ -1,0 +1,273 @@
+/* Only the same-site exhibition frame opts into this layout. The plate fills a separate grid row so controls never sit over the subject. */
+html[data-fhfs-frame] {
+  block-size: 100%;
+  overflow: hidden;
+}
+html[data-fhfs-frame] body {
+  block-size: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+html[data-fhfs-frame] :is(.cv-top, .cv-title, .fig) {
+  display: none !important;
+}
+html[data-fhfs-frame] main[data-cv] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  block-size: 100%;
+  min-height: 0;
+  animation: none;
+}
+html[data-fhfs-frame] main > .cv-figure {
+  position: relative;
+  inset: auto;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  grid-row: 1;
+}
+html[data-fhfs-frame] .fhfs-frame-dock,
+html[data-fhfs-frame] :is(.mat, .knobs) {
+  --ink: #252725;
+  --muted: #515650;
+  --bone: #f0efe9;
+  --bone-hi: #faf9f4;
+  --rule: #c4c7bc;
+  color-scheme: light;
+  color: var(--ink);
+  font:
+    500 12px/1.45 system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "PingFang SC",
+    sans-serif;
+  text-transform: none;
+  letter-spacing: normal;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-fhfs-frame] .fhfs-frame-dock,
+  html[data-fhfs-frame] :is(.mat, .knobs) {
+    --ink: #eeeae2;
+    --muted: #c4c6bb;
+    --bone: #242723;
+    --bone-hi: #1c1f1c;
+    --rule: #4c524a;
+    color-scheme: dark;
+  }
+}
+html[data-fhfs-frame] .fhfs-frame-dock {
+  z-index: 8;
+  grid-row: 2;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 3px 16px;
+  padding: 7px clamp(12px, 2.2vw, 22px);
+  max-height: min(38vh, 12rem);
+  overflow: auto;
+  background: var(--bone-hi);
+  border-top: 1px solid var(--rule);
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+html[data-fhfs-frame] main[data-cv-still] .fhfs-frame-dock {
+  display: none;
+}
+html[data-fhfs-frame] .fhfs-frame-dock .cv-hud {
+  position: static;
+  inset: auto;
+  transform: none;
+  translate: none;
+  width: auto;
+  max-width: 100%;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  text-align: start;
+  font: inherit;
+  text-transform: none;
+  letter-spacing: normal;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html[data-fhfs-frame] main[data-cv-live] .fhfs-frame-dock .cv-hud {
+  visibility: visible;
+  opacity: 1;
+}
+html[data-fhfs-frame] .fhfs-frame-dock .cv-hud dl {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+  margin: 0;
+}
+html[data-fhfs-frame] .fhfs-metric {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+}
+html[data-fhfs-frame] .fhfs-metric :is(dt, dd) {
+  position: static;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  clip-path: none;
+  clip: auto;
+  white-space: normal;
+}
+html[data-fhfs-frame] .fhfs-metric dd,
+html[data-fhfs-frame] .cv-hud output {
+  font-variant-numeric: tabular-nums;
+}
+html[data-fhfs-frame] .fhfs-frame-guide {
+  max-width: 100%;
+  align-self: center;
+}
+html[data-fhfs-frame] .fhfs-frame-guide[open] {
+  flex-basis: 100%;
+}
+html[data-fhfs-frame] .fhfs-frame-guide summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: var(--muted);
+  cursor: pointer;
+  list-style: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+html[data-fhfs-frame] .fhfs-frame-guide summary::-webkit-details-marker {
+  display: none;
+}
+html[data-fhfs-frame] .fhfs-frame-guide[open] summary {
+  color: var(--ink);
+  background: var(--bone);
+}
+html[data-fhfs-frame] .fhfs-frame-guide p,
+html[data-fhfs-frame] .fhfs-frame-instructions {
+  margin: 0;
+  max-width: 78ch;
+  line-height: 1.5;
+}
+html[data-fhfs-frame] .fhfs-frame-guide p {
+  padding: 4px 6px;
+}
+html[data-fhfs-frame] .fhfs-frame-instructions {
+  padding: 3px 0;
+}
+html[data-fhfs-frame] .fhfs-frame-dock .cv-btn,
+html[data-fhfs-frame] :is(.mat-toggle, .knobs-toggle) {
+  min-height: 32px;
+  padding: 3px 12px;
+  font: inherit;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: normal;
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  color: var(--ink);
+  background: var(--bone-hi);
+  cursor: pointer;
+}
+html[data-fhfs-frame] .fhfs-frame-dock .cv-btn[aria-pressed="true"],
+html[data-fhfs-frame] :is(.mat-toggle, .knobs-toggle)[aria-expanded="true"] {
+  color: var(--bone-hi);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+html[data-fhfs-frame] :is(.fhfs-frame-dock, .mat, .knobs) :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  html[data-fhfs-frame]
+    :is(.fhfs-frame-dock .cv-btn, .mat-toggle, .knobs-toggle, .fhfs-frame-guide summary):hover {
+    border-color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+html[data-fhfs-frame] .cv-hud .knob,
+html[data-fhfs-frame] .cv-hud .slide,
+html[data-fhfs-frame] .cv-hud input.scrub {
+  width: clamp(112px, 18vw, 175px);
+  max-width: 100%;
+}
+html[data-fhfs-frame] .cv-hud .timeline {
+  width: min(270px, 100%);
+}
+html[data-fhfs-frame] .cv-hud .timeline .cv-btn {
+  min-width: 58px;
+}
+html[data-fhfs-frame] :is(.mat, .knobs) {
+  position: absolute;
+  z-index: 9;
+  inset: 10px 12px auto auto;
+  width: auto;
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  max-width: calc(100vw - 24px);
+}
+html[data-fhfs-frame] :is(.mat-toggle, .knobs-toggle) {
+  display: inline-flex;
+  align-items: center;
+}
+html[data-fhfs-frame] :is(.mat-toggle, .knobs-toggle)::after {
+  content: none;
+}
+html[data-fhfs-frame] :is(.mat-body, .knobs-body) {
+  position: static;
+  inset: auto;
+  display: grid;
+  width: min(244px, calc(100vw - 24px));
+  max-height: min(56vh, 360px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--bone-hi);
+  box-shadow: 0 4px 16px #0002;
+}
+html[data-fhfs-frame] :is(.mat-toggle, .knobs-toggle)[aria-expanded="false"] + div {
+  display: none;
+}
+@media (max-width: 470px) {
+  html[data-fhfs-frame] .fhfs-frame-dock {
+    gap: 1px 6px;
+    padding: 5px 12px;
+  }
+  html[data-fhfs-frame] .fhfs-frame-dock .cv-hud {
+    gap: 4px 9px;
+  }
+  html[data-fhfs-frame] .fhfs-frame-dock .cv-hud dl {
+    gap: 2px 8px;
+  }
+  html[data-fhfs-frame] .fhfs-frame-guide summary {
+    min-height: 32px;
+  }
+}

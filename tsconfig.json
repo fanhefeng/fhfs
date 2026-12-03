@@ -19,6 +19,7 @@
   },
   "include": [
     "src",
+    "lab-scenes",
     "ops",
     "scripts/db-snapshot-guard.mts",
     "scripts/export-public-snapshot.mts",

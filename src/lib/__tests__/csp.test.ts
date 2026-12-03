@@ -28,6 +28,14 @@ describe("contentSecurityPolicy", () => {
     expect(foreign(prod["connect-src"]!)).toEqual([MEDIA_HOST]);
   });
 
+  it("allows the local scene directory in public documents", () => {
+    expect(
+      parse(contentSecurityPolicy({ dev: false, sceneOrigin: "https://site.example" }))[
+        "frame-src"
+      ],
+    ).toEqual(["https://site.example/lab-scenes/"]);
+  });
+
   it("falls back to self, and shuts the doors that have no business open", () => {
     expect(prod["default-src"]).toEqual(["'self'"]);
     expect(prod["object-src"]).toEqual(["'none'"]);

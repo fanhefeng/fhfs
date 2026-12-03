@@ -7,7 +7,7 @@ export type Plate = {
   slug: string;
   key: string;
 };
-export const sourceCommit = "97836874fff048b2c3718f2b90f397f1c1044310";
+export const sourceCommit = "8053c6dc7ddcad41e27f8977365d00bad4141758";
 
 function plate(
   day: string,

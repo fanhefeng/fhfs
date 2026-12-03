@@ -8,7 +8,7 @@
  * `'unsafe-inline'`, which Next's own bootstrap and the splash decision script
  * (src/lib/client/splash.ts) need, and the policy earns its keep everywhere else:
  * nothing loads from another origin — save the board's media, from the one
- * media host named under `img-src` and `media-src` — nothing is framed or frames, no
+ * media host named under `img-src` and `media-src` — only local lab scenes may be embedded, no
  * plugin, no `<base>` hijack, no form posting elsewhere. If a stored article
  * ever did carry markup past lib/server/markdown.ts, it could not phone home or pull
  * a script from outside.
@@ -24,7 +24,13 @@
  *  addresses rewritten to match. */
 export const MEDIA_ORIGIN = "https://fhfs-media.fhfs.workers.dev";
 
-export function contentSecurityPolicy({ dev }: { dev: boolean }): string {
+export function contentSecurityPolicy({
+  dev,
+  sceneOrigin,
+}: {
+  dev: boolean;
+  sceneOrigin?: string;
+}): string {
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
     "script-src": [
@@ -57,7 +63,7 @@ export function contentSecurityPolicy({ dev }: { dev: boolean }): string {
     "form-action": ["'self'"],
     // What X-Frame-Options: DENY says, in the header browsers prefer.
     "frame-ancestors": ["'none'"],
-    "frame-src": ["'none'"],
+    "frame-src": [sceneOrigin ? `${sceneOrigin}/lab-scenes/` : "'none'"],
     "manifest-src": ["'self'"],
     ...(dev ? {} : { "upgrade-insecure-requests": [] }),
   };
