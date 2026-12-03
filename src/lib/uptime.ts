@@ -32,13 +32,19 @@ export const PUBLIC_PROBES: readonly Probe[] = [
   },
 ];
 
+// Scheduled edge checks must not call database-backed app routes.
+export const SCHEDULED_MEDIA_PROBES = PUBLIC_PROBES.filter((probe) => probe.kind === "media");
+
 function boundedBody(response: Response, signal?: AbortSignal): Promise<Uint8Array> {
   return readResponseBytes(response, signal, 512 * 1024);
 }
 
-export async function checkPublicSite(fetcher: Fetcher = fetch): Promise<ProbeResult[]> {
+export async function checkPublicSite(
+  fetcher: Fetcher = fetch,
+  probes: readonly Probe[] = PUBLIC_PROBES,
+): Promise<ProbeResult[]> {
   return Promise.all(
-    PUBLIC_PROBES.map(async (probe): Promise<ProbeResult> => {
+    probes.map(async (probe): Promise<ProbeResult> => {
       let status: number | null = null;
       const progress: { phase: "response" | "body" | "validation" } = { phase: "response" };
       const started = performance.now();
@@ -146,9 +152,13 @@ export async function reportUptime(
   ping: string | undefined,
   results: ProbeResult[],
   fetcher: Fetcher = fetch,
+  probes: readonly Probe[] = PUBLIC_PROBES,
 ): Promise<boolean> {
   if (!validUptimePing(ping)) throw new Error("Uptime watchdog is not configured");
-  const ok = results.length === PUBLIC_PROBES.length && results.every((result) => result.ok);
+  const ok =
+    probes.length > 0 &&
+    results.length === probes.length &&
+    results.every((result, index) => result.label === probes[index]?.label && result.ok);
   const summary = results
     .map(
       (r) => `${r.label}: ${r.ok ? "ok" : `${r.reason}${r.status === null ? "" : ` ${r.status}`}`}`,

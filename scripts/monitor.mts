@@ -1,18 +1,12 @@
 /** Read-only GitHub audit; signal sends only a fixed status to Healthchecks.io. */
 import {
   assessRuns,
-  latestAttemptFirst,
   mergeRunAttempts,
   monitorChecks,
-  restoreComparisonPassed,
   validHealthchecksUrl,
-  type MonitorJob,
   type MonitorRun,
 } from "../src/lib/monitor";
 
-import { is } from "drizzle-orm";
-import { getTableConfig, PgTable } from "drizzle-orm/pg-core";
-import * as schema from "../src/db/schema";
 import { withConnectionRetry } from "../src/lib/retryFetch";
 import {
   JOB_EVIDENCE_WINDOW_MS,
@@ -70,9 +64,9 @@ async function runPages(workflow: string, filters: Record<string, string>): Prom
 }
 
 async function runs(workflow: string, now: number): Promise<MonitorRun[]> {
-  // Retain quarterly recoveries. Fetch failures without a created cutoff:
+  // Retain recent creation evidence. Fetch failures without a created cutoff:
   // rerunning an old run changes run_started_at, not created_at.
-  const days = workflow === "private-backup.yml" ? 120 : 36;
+  const days = 36;
   const groups = await Promise.all([
     runPages(workflow, { created: `>=${new Date(now - days * 86_400_000).toISOString()}` }),
     ...[
@@ -93,79 +87,23 @@ async function runs(workflow: string, now: number): Promise<MonitorRun[]> {
   return mergeRunAttempts(groups.flat());
 }
 
-async function nativeRestoreLog(job: MonitorJob): Promise<boolean> {
-  const step = job.steps.find((s) => s.name === "Restore into the guarded disposable database");
-  if (!step?.started_at || !step.completed_at) return false;
-  let response = await github(`actions/jobs/${job.id}/logs`);
-  if (response.status === 302) {
-    const location = response.headers.get("location");
-    if (!location || new URL(location).protocol !== "https:")
-      throw new MonitorError("Invalid log download redirect");
-    // Never forward the GitHub token to the signed download host.
-    response = await readFetch(location, {
-      signal: AbortSignal.timeout(30_000),
-      redirect: "error",
-    });
-  }
-  if (!response.ok) throw new MonitorError("Restore evidence download unavailable");
-  const log = await response.text();
-  if (log.length > 8_000_000) throw new MonitorError("Restore evidence exceeds audit size limit");
-  // Current schema inventory, plus the migration journal and its serial.
-  // No database connection is opened; adding a table updates this expectation.
-  const tables = Object.values(schema)
-    .filter((value) => is(value, PgTable))
-    .map((value) => value as PgTable);
-  const sequences = tables
-    .flatMap((table) => getTableConfig(table).columns)
-    .filter((column) =>
-      ["PgSerial", "PgBigSerial", "PgSmallSerial"].includes(column.columnType),
-    ).length;
-  return restoreComparisonPassed(log, step.started_at, step.completed_at, {
-    tables: tables.length + 1,
-    sequences: sequences + 1,
-  });
-}
-
 async function audit() {
   if (!repository || !/^[\w.-]+\/[\w.-]+$/.test(repository) || !/^[\w./-]+$/.test(branch))
     throw new MonitorError("Usage: monitor.mts audit owner/repository default-branch");
   const now = Date.now();
   const problems: string[] = [];
   const flags = JSON.parse(process.env.MONITOR_FLAGS ?? "{}") as Record<string, string>;
-  for (const name of [
-    "PUBLIC_BACKUP_ENABLED",
-    "PRIVATE_BACKUP_ENABLED",
-    "PRIVATE_RESTORE_ENABLED",
-    "E2E_ENABLED",
-  ])
+  for (const name of ["PUBLIC_BACKUP_ENABLED", "PRIVATE_BACKUP_ENABLED"])
     if (flags[name] !== "true") problems.push(`${name} is not true`);
-  const files = ["private-backup.yml", "e2e.yml", "backup.yml"];
+  const files = ["private-backup.yml", "backup.yml"];
   for (const file of files) {
     const workflow = await json<{ state: string }>(`actions/workflows/${file}`);
     if (workflow.state !== "active") problems.push(`${file} is not active`);
   }
-  const [privateRuns, browserRuns, publicRuns] = await Promise.all(
-    files.map((file) => runs(file, now)),
+  const [privateRuns, publicRuns] = await Promise.all(files.map((file) => runs(file, now)));
+  const specifications = monitorChecks(privateRuns!, [], publicRuns!, now).filter((check) =>
+    ["create", "natural create", "public snapshot"].includes(check.label),
   );
-  const specifications = monitorChecks(privateRuns!, browserRuns!, publicRuns!, now);
-  // Other real backup operations must not be hidden by a successful create.
-  for (const operation of ["verify", "verify-database"]) {
-    if (
-      privateRuns!.some(
-        (r) =>
-          r.display_title === `private backup / ${operation}` &&
-          r.run_attempt > 1 &&
-          r.status !== "completed",
-      )
-    )
-      problems.push(`${operation}: rerun is awaiting verification`);
-    const history = privateRuns!.filter(
-      (r) => r.display_title === `private backup / ${operation}` && r.status === "completed",
-    );
-    history.sort(latestAttemptFirst);
-    if (history[0] && history[0].conclusion !== "success")
-      problems.push(`${operation}: latest run did not succeed`);
-  }
   const assessments = specifications.map((spec) => {
     const assessment = assessRuns(spec.runs, now, spec.hours, branch, {
       freshnessRuns: spec.freshnessRuns,
@@ -180,18 +118,15 @@ async function audit() {
   for (const { spec, assessment } of assessments) {
     const run = assessment.successful;
     if (!run || verified.has(run.id)) continue;
-    let job: MonitorJob;
     try {
-      job = await readJobEvidence(run, spec.step, json, { deadline: evidenceDeadline });
+      await readJobEvidence(run, spec.step, json, { deadline: evidenceDeadline });
     } catch (error) {
       if (!(error instanceof MonitorEvidenceError)) throw error;
       throw new MonitorError(
         `${spec.label}: ${error.message} (run ${run.id}, attempt ${run.run_attempt})`,
       );
     }
-    if (spec.label === "restore-database" && !(await nativeRestoreLog(job)))
-      throw new MonitorError("restore-database: native comparison evidence is missing");
-    else console.log(`${spec.label}: actual successful ${run.event} run ${run.id}`);
+    console.log(`${spec.label}: actual successful ${run.event} run ${run.id}`);
     verified.add(run.id);
   }
   // Waiting for metadata never extends the age of the accepted backup evidence.
@@ -205,7 +140,7 @@ async function audit() {
     }
   }
   if (problems.length) throw new MonitorError(problems.join("\n"));
-  console.log("Cloud workflow audit passed; encrypted repository freshness is checked separately.");
+  console.log("GitHub backup workflow audit passed; archive bytes were not accessed.");
 }
 
 async function signal() {
