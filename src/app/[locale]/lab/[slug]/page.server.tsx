@@ -87,6 +87,7 @@ const STUDY_KEYS: Record<LabEntry["key"], string[]> = {
     "portraitAlt",
     "portraitDepthAlt",
     "portraitHint",
+    "portraitWebglHint",
     "portraitDepthHint",
     "portraitVideoHint",
     "portraitStillHint",

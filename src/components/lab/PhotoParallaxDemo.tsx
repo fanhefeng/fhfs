@@ -20,7 +20,7 @@ const views = [
   ["still", "stillView"],
   ["depth", "depthView"],
 ] as const;
-type PhotoElement = HTMLElement & { setPointer(x: number, y: number): void };
+type PhotoElement = HTMLElement & { setPointer(x: number | null, y?: number): void };
 const rendererUrl = `/lab-assets/photo-parallax/${photoParallax.version}/define.mjs`;
 
 export function PhotoParallaxDemo({
@@ -168,8 +168,8 @@ function TemplePhoto({
       clear();
       const current = revision;
       setAngle(0);
-      if (motion.matches || !navigator.gpu) {
-        setStatus(motion.matches ? "reduced" : "static");
+      if (motion.matches) {
+        setStatus("reduced");
         return;
       }
       setStatus("loading");
@@ -184,8 +184,8 @@ function TemplePhoto({
         // the desktop/phone trigger come from the component's own defaults.
         img.setAttribute("idle", "sway");
         img.setAttribute("smoothing", "300");
-        img.setAttribute("defocus", "0.4");
-        img.setAttribute("refocus", "");
+        img.setAttribute("focus-blur", "0.4");
+        img.setAttribute("focus-blur-on", "hover");
         img.setAttribute("view", host!.dataset.view ?? "image");
         img.addEventListener("parallax-ready", () => {
           if (current === revision) setStatus("live");
@@ -239,7 +239,10 @@ function TemplePhoto({
           data-view={view === "depth" ? "depth" : "image"}
           data-live={interactive && status === "live"}
           aria-hidden="true"
-          onPointerEnter={() => setAngle(0)}
+          onPointerEnter={() => {
+            element.current?.setPointer(null);
+            setAngle(0);
+          }}
         />
       </div>
       <figcaption>

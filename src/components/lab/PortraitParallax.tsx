@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { StudyText } from "./LabStudy";
 
-type Engine = "loading" | "gpu" | "video" | "static";
+type Engine = "loading" | "webgpu" | "webgl" | "video" | "static";
 type Renderer = HTMLElement & { setPointer(x: number, y: number): void };
 type View = "photo" | "still" | "depth";
 const period = 5000;
@@ -213,7 +213,8 @@ export function PortraitParallax({
   const [automatic, setAutomatic] = useState(true);
   const hintId = useId();
   const live = view === "photo" && reduced === false;
-  const interactive = live && (engine === "gpu" || engine === "video");
+  const liveRenderer = engine === "webgpu" || engine === "webgl";
+  const interactive = live && (liveRenderer || engine === "video");
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -264,9 +265,14 @@ export function PortraitParallax({
         img.setAttribute("smoothing", "0");
         img.setAttribute("strength", "0.026");
         img.setAttribute("focus-depth", "0.5");
-        img.setAttribute("defocus", "0.20");
-        img.setAttribute("refocus", "");
-        img.addEventListener("parallax-ready", () => setEngine("gpu"), { signal });
+        img.setAttribute("focus-blur", "0.20");
+        // Manual steering samples depth at setPointer(x, y), including after a tap.
+        img.setAttribute("focus-blur-on", "always");
+        img.addEventListener(
+          "parallax-ready",
+          () => setEngine(img.dataset.renderer === "webgl" ? "webgl" : "webgpu"),
+          { signal },
+        );
         img.addEventListener("parallax-error", fallback, { signal, once: true });
         renderer.current = img;
         host!.appendChild(img);
@@ -274,8 +280,7 @@ export function PortraitParallax({
         fallback();
       }
     }
-    if (navigator.gpu) void load();
-    else void fallback();
+    void load();
     return () => {
       controller.abort();
       if (clip) URL.revokeObjectURL(clip);
@@ -297,7 +302,8 @@ export function PortraitParallax({
 
   const hints = {
     loading: text.loading,
-    gpu: text.portraitHint,
+    webgpu: text.portraitHint,
+    webgl: text.portraitWebglHint,
     video: text.portraitVideoHint,
     static: text.portraitStillHint,
   };
@@ -334,7 +340,7 @@ export function PortraitParallax({
         <div
           className="portrait-overlay"
           ref={overlay}
-          data-live={live && engine === "gpu"}
+          data-live={live && liveRenderer}
           aria-hidden="true"
         />
         {live && engine === "video" && clipUrl && (

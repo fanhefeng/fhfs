@@ -137,4 +137,4 @@ minimumReleaseAgeExclude:
   - oxfmt@0.76.0
   - oxlint@1.91.0
   - vite-plus@1.5.1
-  - img-auto-parallax-cdn@0.2.0
+  - img-auto-parallax-cdn@0.3.2
