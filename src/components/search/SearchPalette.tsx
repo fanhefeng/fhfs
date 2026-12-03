@@ -104,6 +104,10 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
   };
 
   const onClosed = () => {
+    // showModal() focuses the field synchronously. Retire the previous options
+    // now so reopening cannot briefly offer a result that revalidation removes.
+    setEntries(null);
+    setFailed(false);
     if (lockedRef.current) unlockScroll();
     lockedRef.current = false;
     onClose();

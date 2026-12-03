@@ -33,10 +33,24 @@ for (const locale of ["zh", "en"]) {
       await expect(page.locator(".route-veil")).toHaveCSS("visibility", "hidden");
 
       // Reopening must retain the query, not toggle a stale launcher state.
-      // Selecting the current route also closes without needing a route change.
+      // Native dialog focus exposes the active option to assistive technology
+      // immediately. A result from the last index must never be offered on reopen.
+      const onRefocus = await palette.locator("input").evaluateHandle((field) => {
+        const state: { active?: string | null } = {};
+        field.addEventListener(
+          "focus",
+          () => (state.active = field.getAttribute("aria-activedescendant")),
+          {
+            once: true,
+          },
+        );
+        return state;
+      });
       await page.keyboard.press("Control+k");
       await expect(palette).toBeVisible();
       await expect(input).toHaveValue("Search regression destination");
+      expect(await onRefocus.evaluate((state) => state.active)).toBeNull();
+      // Selecting the current route also closes without needing a route change.
       await expect(result).toBeVisible();
       await input.press("Enter");
       await expect(palette).toBeHidden();

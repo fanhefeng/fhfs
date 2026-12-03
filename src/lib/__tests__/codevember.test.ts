@@ -3,18 +3,25 @@ import { describe, expect, it } from "vite-plus/test";
 import { directoryOrdinal, labDirectory } from "@/components/lab/directory";
 import { LAB_ENTRIES } from "@/components/lab/entries";
 import { additionalLabPlates, findPlate, plates } from "@/components/lab/codevember/catalog";
+import { plateCover } from "@/components/lab/codevember/cover";
 
-const directory = new URL("../../components/lab/codevember/", import.meta.url);
+const scenes = new URL("../../components/lab/codevember/scenes/", import.meta.url);
+const covers = new URL("../../../public/lab-previews/codevember/", import.meta.url);
 
 describe("lab works adapted from Codevember", () => {
   it("publishes each local scene with its own static first frame", () => {
-    const assets = (folder: string, pattern: RegExp) =>
-      readdirSync(new URL(folder + "/", directory))
+    const assets = (folder: URL, pattern: RegExp) =>
+      readdirSync(folder)
         .filter((name) => pattern.test(name))
         .map((name) => name.slice(0, 3))
         .sort();
-    expect(additionalLabPlates.map((p) => p.day)).toEqual(assets("scenes", /^\d{3}\.ts$/));
-    expect(additionalLabPlates.map((p) => p.day)).toEqual(assets("covers", /^\d{3}\.webp$/));
+    expect(additionalLabPlates.map((p) => p.day)).toEqual(assets(scenes, /^\d{3}\.ts$/));
+    expect(additionalLabPlates.map((p) => p.day)).toEqual(assets(covers, /^\d{3}\.webp$/));
+    for (const { day } of additionalLabPlates) {
+      expect(plateCover(day)).toMatch(
+        new RegExp(`^/lab-previews/codevember/${day}\\.[a-f0-9]{8}\\.webp$`),
+      );
+    }
   });
   it("resolves all legacy numbers to distinct canonical slugs in the single lab directory", () => {
     const nest = findPlate("024");
