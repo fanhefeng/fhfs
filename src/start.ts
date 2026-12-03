@@ -1,7 +1,18 @@
 import { createStart, createMiddleware } from "@tanstack/react-start";
 import { contentSecurityPolicy } from "@/config/csp";
 import { legacyPageRedirect } from "@/lib/server/legacyPageRedirect";
+import { serveStudyCover, studyCoverPaths } from "@/lib/server/studyCoverAssets";
+
+const studyCovers = new Set(studyCoverPaths);
 const security = createMiddleware().server(async ({ request, pathname, next }) => {
+  if (
+    import.meta.env.FHFS_TARGET === "cloudflare" &&
+    (request.method === "GET" || request.method === "HEAD") &&
+    studyCovers.has(pathname)
+  ) {
+    const { env } = await import("@/lib/server/env");
+    return serveStudyCover(request, env.ASSETS);
+  }
   if (
     !["GET", "HEAD", "OPTIONS"].includes(request.method) &&
     (pathname.startsWith("/admin") || pathname.startsWith("/_server"))
