@@ -1,12 +1,11 @@
-# 备份巡检与独立告警
+# 备份完成告警
 
-`.github/workflows/monitor.yml` 每三小时由 GitHub 调度。默认分支上的公开快照、私有备份与后台浏览器流程结束后也会触发一次完整审计，覆盖定时事件延迟期间的上游活动。它只检查 Actions 和加密仓库，网站公开可用性由 [独立 uptime Worker](OPERATIONS.md) 检查。
+`.github/workflows/monitor.yml` 在默认分支的 `backup`（公开快照）或 `private backup`（私有备份）任务完成后运行。没有额外的 GitHub 定时巡检；保留手动运行入口。两个正式备份各自原有的每日定时任务不变。
 
-- 检查 `backup.yml`、`private-backup.yml`、`e2e.yml` 已启用，验证最新运行和关键步骤确实完成。
-- 公开快照、定时创建、隔离后台流程要求 36 小时内成功，备份健康要求 12 小时内成功，隔离 SQL 恢复要求 35 天内有实际逐表对比证据。失败、超时和待验证重跑单独告警。
-- 从现有加密存储只读检查真实备份时间。取证失败与备份过期均报告异常。
-- 只发送固定服务名和成功或失败状态至独立 Healthchecks。专用 ping URL 存在 Actions Secret `HEALTHCHECKS_PING_URL`；与网站 uptime 的地址分别管理。
+- 仅从 GitHub Actions 核查两项备份是否启用、最近的成功记录是否在 36 小时内，以及相应关键步骤是否确实成功。定时备份证据不能由手动备份替代。
+- 不访问 Neon、Backblaze、Restic 归档或网站；成功表示 GitHub 运行证据通过，不证明文件可恢复或网站可用。网站检查由单独的 [uptime Worker](OPERATIONS.md) 负责。
+- 仅将固定成功或失败状态发给 Healthchecks。专用地址保存在 Actions Secret `HEALTHCHECKS_PING_URL`，与网站监控地址分开；不要打印或提交。
+- Healthchecks 的 **fhfs cloud monitor** 使用 Simple schedule：Period **24 hours**，Grace Time **12 hours**。在移除额外定时触发前先保存并核对该设置，不改网站监控的检查项或通知接收人。
+- 明确的审计失败会发送失败信号，不等宽限期结束。没有任何心跳时，在最后一次正常信号约 36 小时后告警，可能是备份没启动、监控没被触发或信号没送到。应先对照两个备份及 cloud monitor 的 Actions 运行记录，不能直接判定网站宕机或备份损坏。
 
-启用前按 [恢复和接管](RECOVERY.md) 验证现有凭据、默认分支真实运行和自然调度。
-备份告警检查周期和宽限各 6 小时。若 GitHub 持续没有调度或上游运行，独立看门狗仍会报告超时。核对失败及恢复通知送达后再停用旧仓库巡检。
-GitHub API 或恢复日志取证有时限，无法验证时应修复相关权限或日志保留。
+切换后核对一次由正式备份自然触发的 `workflow_run` 和 Healthchecks 收到的真实成功信号。不要为了让状态变绿而补发虚假成功信号，也不要用正式环境执行恢复演练。
