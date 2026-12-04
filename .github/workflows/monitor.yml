@@ -1,8 +1,7 @@
 name: cloud monitor
 
 on:
-  schedule:
-    - cron: "11 1,4,7,10,13,16,19,22 * * *" # Every three hours, off the busy hour boundary.
+  # Healthchecks separately reports a missing daily backup heartbeat.
   workflow_run:
     workflows: [private backup, backup]
     types: [completed]
